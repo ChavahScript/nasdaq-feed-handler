@@ -169,7 +169,11 @@ else:
     lost = predicted.get("missing_messages", 0)
     code = "5" if lost else "0"
     want("sender exit code", a["send_code"], code)
-    want("receiver exit code", a["recv_code"], code)
+    rejects = recv.get("consumer", {}).get("rejects")
+    # A stream of one's own may hold rejects (exit code 2); the synthetic valid flow must not.
+    with_rejects = a["input"] and a["consumer"] == "book" and rejects
+    want("receiver exit code", a["recv_code"], "2" if with_rejects and not lost else code)
+    want("a reject was announced in a reply", send.get("reject_flag"), bool(rejects))
     if mode != "independent":
         want("predicted missing messages", lost, 0)
     else:
@@ -217,7 +221,8 @@ else:
         want("every reply's hash compared", send.get("hash_ok"), send.get("packets"))
         with open(a["expected"], "rb") as x, open(f"{work}/recv.hashlog", "rb") as y:
             want("hash logs identical", x.read() == y.read(), True)
-        want("rejects", recv.get("consumer", {}).get("rejects"), 0)
+        if not a["input"]:
+            want("rejects", rejects, 0)
     if a["consumer"] == "book" and lost:
         want("some replies before the first gap compared", send.get("hash_ok", 0) > 0 or not a["expected"], True)
     row = {"predicted": {k: v for k, v in predicted.items() if k != "lost_both_packets"},
@@ -324,7 +329,7 @@ run_case() {
   check "name=$name" "work=$work" "mode=$mode" "seed=$seed" "consumer=$consumer" "stream=$stream" \
     "expected=$expected" "send_code=$send_code" "recv_code=$recv_code" "garbage=$garbage" \
     "sigint=$sigint" "stop_ms=$stop_ms" "count_types=$count_types" "out=$out" "pace=$send_pace" \
-    "threads=$threads" "gap_timeout_ms=$gap_timeout" "build=$(basename "$build")" || problem=1
+    "threads=$threads" "input=$input" "gap_timeout_ms=$gap_timeout" "build=$(basename "$build")" || problem=1
   if [ "$problem" = 1 ]; then
     failed=1
     sed 's/^/  irr_send: /' "$work/send.err" >&2 || true

@@ -46,7 +46,7 @@ fi
 [ $# -gt 0 ] || { usage >&2; exit 1; }
 
 args=(run --rm --init -v "$root:/src" -w /src -e HOME=/tmp)
-for name in TSAN_OPTIONS ASAN_OPTIONS UBSAN_OPTIONS IRR_BUILD_DIR; do
+for name in TSAN_OPTIONS ASAN_OPTIONS UBSAN_OPTIONS; do
   if [ -n "${!name:-}" ]; then args+=(-e "$name"); fi
 done
 if [ "$privileged" = 1 ]; then
