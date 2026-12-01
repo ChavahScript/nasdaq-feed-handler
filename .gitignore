@@ -1,0 +1,80 @@
+# Private notes: never published
+/private/
+
+# Data and anything derived from its bytes (root only: tests/data/ holds hand-made vectors and is committed)
+/data/
+*.gz
+*.md5sum
+*.hashlog
+*.rpl
+*.replay
+*.pcap
+*.pcapng
+/fuzz/corpus/
+/fuzz/findings/
+# libFuzzer writes these into the directory it is started from (the repository root)
+/crash-*
+/leak-*
+/timeout-*
+/oom-*
+/slow-unit-*
+
+# Secrets (none are needed; ignored anyway)
+.env
+.env.*
+*.pem
+*.key
+*.p12
+credentials*.json
+
+# Scratch work
+/scratch/
+
+# Build output
+build/
+out/
+cmake-build-*/
+CMakeUserPresets.json
+compile_commands.json
+.cache/
+*.o
+*.obj
+*.a
+*.so
+*.dylib
+*.class
+*.jar
+*.elf
+*.bin
+*.uf2
+*.map
+*.dis
+*.gcda
+*.gcno
+*.profraw
+*.profdata
+
+# Fetched third-party files
+/third_party/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Local tool settings
+.claude/settings.local.json
+
+# Editors and systems
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Hand-made inputs are committed whatever their extension (*.bin above would hide them).
+# Never put a byte of the recorded day there.
+!/fuzz/seeds/**
+!/tests/data/**
