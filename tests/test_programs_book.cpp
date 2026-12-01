@@ -159,13 +159,53 @@ TEST(BookProgram, RecordsLongerThan255Bytes) {  // SPEC 3: there is no maximum l
   }
 }
 
+// Records cross every boundary of the reader's buffer: 2.6 MB, lengths 38 to 1,035 in no regular order.
+TEST(BookProgram, InputsLargerThanTheBuffer) {  // SPEC 3
+  Bytes file;
+  std::uint64_t h = 0;
+  std::uint64_t bad = 0;
+  constexpr std::uint64_t kAdds = 40'000;
+  for (std::uint64_t ref = 1; ref <= kAdds; ++ref) {
+    const auto price = static_cast<std::uint32_t>(10'000 + ref % 97);
+    const auto shares = static_cast<std::uint32_t>(1 + ref % 1'009);
+    append_block(file, msg_add({}, ref, ref % 2 == 0 ? 'B' : 'S', shares, price));
+    h += ref_order(ref, price, shares, Hdr{}.locate, ref % 2 == 0 ? 'B' : 'S');
+    if (ref % 37 == 0) {
+      append_block(file, Bytes(100 + ref % 929, std::byte{'D'}));
+      ++bad;
+    }
+  }
+  ASSERT_GT(file.size(), std::size_t{2} << 20);
+  const Outcome o = run(kProgram, "", file);
+  EXPECT_EQ(o.exit_code, 2);
+  EXPECT_TRUE(o.out.starts_with("end=eof\nmessages=" + std::to_string(kAdds + bad) + " unknown_types=0 live=" +
+                                std::to_string(kAdds) + " H=" + hex16(h) + " ")) << o.out;
+  EXPECT_NE(o.out.find("bad_length=" + std::to_string(bad) + " "), std::string::npos) << o.out;
+}
+
+TEST(BookProgram, DefaultCheckpointInterval) {  // SPEC 1: every 1,000,000 messages
+  Bytes file;
+  std::uint64_t k = 0;
+  std::uint64_t k_at_checkpoint = 0;
+  for (int n = 1; n <= 1'000'001; ++n) {
+    append_block(file, hex("7a"));  // an unknown type: H stays 0 and K moves
+    k = ref_mix64(k);
+    if (n == 1'000'000) k_at_checkpoint = k;
+  }
+  const Outcome o = run(kProgram, "", file);
+  EXPECT_EQ(o.exit_code, 0);
+  EXPECT_TRUE(o.out.starts_with("checkpoint n=1000000 live=0 H=0000000000000000 K=" + hex16(k_at_checkpoint) +
+                                " V=0000000000000000\nend=eof\nmessages=1000001 unknown_types=1000001 live=0 "
+                                "H=0000000000000000 K=" + hex16(k) + " ")) << o.out;
+}
+
 TEST(BookProgram, WrongUsage) {  // SPEC 15: exit code 1
   EXPECT_EQ(run(kProgram, "--no-such-option", binary_file(clean())).exit_code, 1);
   EXPECT_EQ(run(kProgram, "--limit", binary_file(clean())).exit_code, 1);
   EXPECT_EQ(run(kProgram, "--limit ten", binary_file(clean())).exit_code, 1);
   // Both books take the same numbers: digits only, at most 2^63 - 1, and an interval is at least 1.
   for (const char* wrong : {"--limit +5", "--limit -1", "--limit ''", "--limit ' 5'", "--limit 9223372036854775808",
-                            "--limit 18446744073709551615", "--checkpoint 0", "--checkpoint 9223372036854775808",
+                            "--limit 18446744073709551615", "--limit 99999999999999999999", "--checkpoint 0", "--checkpoint 9223372036854775808",
                             "--check-every 0"}) {
     const Outcome o = run(kProgram, wrong, binary_file(clean()));
     EXPECT_EQ(o.exit_code, 1) << wrong;
