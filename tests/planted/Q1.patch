@@ -1,0 +1,10 @@
+--- a/core/include/irr/queue.hpp
++++ b/core/include/irr/queue.hpp
+@@ -59,7 +59,6 @@
+     const std::scoped_lock lock(mutex_);
+     closed_ = true;
+     not_empty_.notify_all();
+-    not_full_.notify_all();
+   }
+ 
+   // Pushes that had to wait.

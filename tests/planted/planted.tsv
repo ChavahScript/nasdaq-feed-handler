@@ -1,0 +1,20 @@
+# The planted bugs of TESTING 8. Each id has a patch tests/planted/<id>.patch against the committed tree
+# (git apply, a few characters each), applied by scripts/planted.sh in a temporary copy and never in place.
+# id	column	first message of G1	test program	test	bug
+P1	H	8	test_book	Book.T3_06_T3_07_GoldenScript	ignore C
+P2	H	9	test_book	Book.T3_06_T3_07_GoldenScript	treat X as D
+P3	H	12	test_book	Book.T3_06_T3_07_GoldenScript	keep an order that has reached zero shares
+P4	H	14	test_book	Book.T3_06_T3_07_GoldenScript	clamp an over-large reduction to zero and remove the order
+P5	H	15	test_book	Book.T3_06_T3_07_GoldenScript	let a duplicate reference overwrite the live order
+P6	H	16	test_book	Book.T3_06_T3_07_GoldenScript	ignore the locate check on D
+P7	H	10	test_book	Book.T3_06_T3_07_GoldenScript	U keeps the old price
+P8	H	10	test_book	Book.T3_06_T3_07_GoldenScript	U keeps the old reference
+P9	H	10	test_book	Book.T3_06_T3_07_GoldenScript	U keeps the old shares
+P10	H	17	test_book	Book.T3_06_T3_07_GoldenScript	U onto a live reference overwrites it
+P11	H	6	test_book	Book.T3_06_T3_07_GoldenScript	shares sign-extended when w2 is built
+P12	H	3	test_book	Book.T3_06_T3_07_GoldenScript	side left out of the hash
+P13	H	3	test_book	Book.T3_06_T3_07_GoldenScript	locate left out of the hash
+P14	HK	3,1	test_book	Book.T3_06_T3_07_GoldenScript	arithmetic shift in mix64
+P15	H	18	test_book	Book.T3_06_T3_07_GoldenScript	accept an add with zero shares
+A1	-	-	test_arbiter	Arbiter.T2_15_S5_TimeoutFirst	after a gap, forget to set next
+Q1	-	-	test_queue_threads	QueueThreads.T2_36_CloseWakesBothSides	close forgets to wake a producer that waits on a full queue
