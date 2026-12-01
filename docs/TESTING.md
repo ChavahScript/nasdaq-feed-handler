@@ -361,6 +361,8 @@ The referee counters of SPEC 7.6 get the same treatment, locally, because they n
 | P7 | `U` keeps the old price | `exec_best_price`, `exec_front`, `crossed` |
 | P10 | `U` onto a live reference overwrites it | none: shows that the day holds no such message, so it says nothing about the rejects |
 
+Planted bugs are chosen; mutants are not. `tools/mutants.py` changes one operator, one number or one statement at a time in the parser, decoder, arbiter, book, queue, replay core and the record reader, builds the module's unit tests with ASan and UBSan and runs them. A mutant that survives is either a missing test or is listed with a reason in `tests/mutants_accepted.tsv`; the tool fails otherwise. It is run locally (about half an hour), not in CI. The receiver, the sender and the Java book are not covered by it.
+
 Do not use "`if` instead of a loop around the wait" as the planted queue bug. In a scratch test it passed T2.36 1,000 times out of 1,000, with and without TSan: one producer and one consumer expose it only on a spurious wake-up. It is wrong all the same; a test that happens to pass does not show that it is right.
 
 ## 9. Checks from outside

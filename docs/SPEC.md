@@ -1200,7 +1200,7 @@ Numbers `N` of `irr_count`, `irr_book` and `irr.Main` are one or more ASCII digi
 
 If several apply, the program returns the first of 3, 4, 6, 5, 2, 7.
 
-Helper scripts: `tools/fetch_data.py`, `tools/count_types.py`, `tools/tape_volume.py`, `tools/make_replay.py`, `tools/predict_faults.py`, `tools/synth_flow.py`, `tools/first_diff.py`, `tools/loc.py`, `tools/plot_latency.py`, `tools/feed_board.py`, `scripts/e2e_netns.sh`, `scripts/env_report.sh`, `scripts/java_build.sh`, `scripts/java_test.sh`. `tools/feed_board.py` and `tools/plot_latency.py` belong to section 16 and are not built. A second implementation of a rule of this file (such as `predict_faults.py` or the order tracking in `synth_flow.py`) is a test oracle: it is written from this file, without reading the code it checks.
+Helper scripts: `tools/fetch_data.py`, `tools/count_types.py`, `tools/tape_volume.py`, `tools/make_replay.py`, `tools/predict_faults.py`, `tools/synth_flow.py`, `tools/first_diff.py`, `tools/loc.py`, `tools/plot_latency.py`, `tools/feed_board.py`, `scripts/e2e_netns.sh`, `scripts/env_report.sh`, `scripts/java_build.sh`, `scripts/java_test.sh`, `scripts/linux.sh` (the Linux image), `scripts/check_all.sh` (every preset and test), `scripts/planted.sh`, `scripts/referee_controls.sh`, `tools/mutants.py`, `scripts/fuzz.sh`, `scripts/whole_day.sh`, `scripts/whole_day_net.sh`. `tools/feed_board.py` and `tools/plot_latency.py` belong to section 16 and are not built. A second implementation of a rule of this file (such as `predict_faults.py` or the order tracking in `synth_flow.py`) is a test oracle: it is written from this file, without reading the code it checks.
 
 ## 16. Board: W5500-EVB-Pico (designed, not built)
 
