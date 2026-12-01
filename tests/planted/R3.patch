@@ -1,0 +1,11 @@
+--- a/core/src/book.cpp
++++ b/core/src/book.cpp
+@@ -211,7 +211,7 @@
+   if (levels == nullptr || levels->empty()) {
+     return std::nullopt;
+   }
+-  const auto& [price, level] = side == itch::Side::Buy ? *levels->rbegin() : *levels->begin();
++  const auto& [price, level] = side == itch::Side::Sell ? *levels->rbegin() : *levels->begin();
+   return LevelView{.price = price, .shares = level.shares, .orders = level.queue.size()};
+ }
+ 

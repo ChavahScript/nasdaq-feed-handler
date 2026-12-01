@@ -1,0 +1,17 @@
+--- a/core/src/book.cpp
++++ b/core/src/book.cpp
+@@ -128,8 +128,13 @@
+     return Reject::DupRef;
+   }
+   const itch::Side side = found->second.side;  // not in the message; carried over
+-  remove(found);
+   insert(replace.new_ref, replace.h.locate, side, replace.price, replace.shares);
++  const Order& old = orders_.at(replace.old_ref);
++  if (old.price == replace.price) {
++    Queue& queue = level_of(old).queue;
++    queue.splice(old.place, queue, std::prev(queue.end()));
++  }
++  remove(orders_.find(replace.old_ref));
+   count_crossed(replace.h);
+   return Reject::None;
+ }

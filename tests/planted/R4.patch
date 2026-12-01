@@ -1,0 +1,13 @@
+--- a/core/src/book.cpp
++++ b/core/src/book.cpp
+@@ -165,7 +165,9 @@
+   state_hash_ -= contribution(ref, order);
+   order.shares -= shares;
+   state_hash_ += contribution(ref, order);
+-  level_of(order).shares -= shares;
++  Level& level = level_of(order);
++  level.shares -= shares;
++  level.queue.splice(level.queue.end(), level.queue, order.place);
+   return Reject::None;
+ }
+ 

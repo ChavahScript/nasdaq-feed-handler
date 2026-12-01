@@ -1,0 +1,10 @@
+# Planted bugs that leave the exchange's own traces (SPEC 7.6) and that the hashes may not see. Each id has a
+# patch tests/planted/<id>.patch, applied by scripts/referee_controls.sh in a temporary copy. Local: needs the data.
+# id	counters that must move	bug
+none	-	the book as committed
+R1	exec_front	a new order goes to the front of its level
+R2	exec_front	a replacement at the same price keeps its place
+R3	exec_best_price	best bid and best ask are taken from the wrong end
+R4	exec_front	a partly reduced order goes to the back of its level
+P7	exec_best_price,exec_front,crossed	U keeps the old price
+P10	-	U onto a live reference overwrites it (no such message in the day: nothing can change)

@@ -348,6 +348,17 @@ Each patch changes a few characters and must apply to the committed book; a patc
 
 One more, for the arbiter: after a gap, forget to set `next` (S5 must fail). One for the queue: let `close` forget to wake a producer that waits on a full queue (T2.36 must run into its time limit; a scratch queue with this bug failed at once).
 
+The referee counters of SPEC 7.6 get the same treatment, locally, because they need the data: `scripts/referee_controls.sh` runs the recorded day through books with a planted bug (`tests/planted/referee.tsv`) and fails if a listed counter does not move. R1, R2 and R4 change only the order inside a level, which H, K and V cannot see (SPEC 6.9).
+
+| # | Planted bug | Counter that must move |
+|---|---|---|
+| R1 | a new order goes to the front of its level | `exec_front` |
+| R2 | a replacement at the same price keeps its place | `exec_front` |
+| R3 | best bid and best ask are taken from the wrong end | `exec_best_price` (not `crossed`: the lowest bid and the highest ask cross less often, not more) |
+| R4 | a partly reduced order goes to the back of its level | `exec_front` |
+| P7 | `U` keeps the old price | `exec_best_price`, `exec_front`, `crossed` |
+| P10 | `U` onto a live reference overwrites it | none: shows that the day holds no such message, so it says nothing about the rejects |
+
 Do not use "`if` instead of a loop around the wait" as the planted queue bug. In a scratch test it passed T2.36 1,000 times out of 1,000, with and without TSan: one producer and one consumer expose it only on a spurious wake-up. It is wrong all the same; a test that happens to pass does not show that it is right.
 
 ## 9. Checks from outside
