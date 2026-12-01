@@ -1142,7 +1142,7 @@ Tracker: a ring of sent packets (last sequence, expected H, expected-valid flag,
 - When the ring is full, the oldest unmatched entry becomes `no_reply`.
 - Counters: sent, matched, hash_ok, hash_bad, hash_skipped, no_reply, unknown_reply; the board adds unstamped. matched = hash_ok + hash_bad + hash_skipped.
 
-Histogram: linear, 1 µs bins, 4,096 bins, plus an overflow count and the maximum. Percentile by nearest rank: k = ceil(N × p), the answer is the bin of the k-th smallest value. Use integers: k = (N × p10000 + 9999) div 10000. If k falls in the overflow, report "over 4095".
+Histogram: linear, 1 µs bins, 4,096 bins, plus an overflow count and the maximum. Percentile by nearest rank: k = ceil(N × p), the answer is the bin of the k-th smallest value. Use integers: k = (N × p10000 + 9999) div 10000, and at least 1. If k falls in the overflow, report "over 4095".
 
 Vectors: values 1, 2, 2, 3, 10 give p50 = 2, p90 = 10, p99 = 10. Values 1 to 1000 give p50 = 500, p90 = 900, p99 = 990, p99.9 = 999, p100 = 1000.
 

@@ -11,7 +11,6 @@ replay/packet.c	uint64_t v = 0; => uint64_t v = 1;	the start value is shifted ou
 replay/packet.c	if (r.msg_count == 0 || r.body_len > IRR_MAX_BODY) return -1; => if (r.msg_count == 0 || r.body_len > IRR_MAX_BODY) return -2;	SPEC 14.2 says below 0
 replay/packet.c	if (r.msg_count == IRR_COUNT_END && r.body_len != 0) return -1; => if (r.msg_count == IRR_COUNT_END && r.body_len != 0) return -2;	SPEC 14.2 says below 0
 replay/packet.c	static void put_header(uint8_t *out, const uint8_t session[10], uint64_t seq, uint16_t count) { => static void put_header(uint8_t *out, const uint8_t session[11], uint64_t seq, uint16_t count) {	the number in an array parameter means nothing in C
-replay/faults.c	f.drop = 1; => f.drop = 2;	a flag: zero or not
 replay/faults.c	for (uint64_t back = i < cfg->max_delay ? i : cfg->max_delay; back > 0; back--) { => for (uint64_t back = i <= cfg->max_delay ? i : cfg->max_delay; back > 0; back--) {	same value when both are equal
 replay/faults.c	for (uint64_t back = n < cfg->max_delay ? n : cfg->max_delay; back > 0; back--) { => for (uint64_t back = n <= cfg->max_delay ? n : cfg->max_delay; back > 0; back--) {	same value when both are equal
 replay/schedule.c	s->started = 1; => s->started = 2;	a flag: zero or not
@@ -21,3 +20,13 @@ replay/reply.c	if (load_be(buf, 4) != 0x49525231) return -1; => if (load_be(buf,
 replay/reply.c	if (buf[4] != 1) return -1; => if (buf[4] != 1) return -2;	SPEC 14.2 says below 0
 replay/reply.c	if (h->n == 0) return -1; => if (h->n == 0) return -2;	SPEC 14.2 says below 0
 replay/reply.c	if (us > h->max) h->max = us; => if (us >= h->max) h->max = us;	same value when both are equal
+apps/binary_file.cpp	constexpr std::size_t kBufferBytes = std::size_t{1} << 20; => constexpr std::size_t kBufferBytes = std::size_t{1} << 21;	the size of a buffer
+apps/binary_file.cpp	if (end_ - begin_ >= needed) { => if (end_ - begin_ > needed) {	reads ahead once more and hands over the same messages
+apps/binary_file.cpp	std::uint64_t value = 0; => std::uint64_t value = 1;	from_chars writes it before it is used
+apps/irr_book.cpp	std::uint64_t check_every = 0; => std::uint64_t check_every = 1;	slower, same result: no unit test can break an invariant; the planted bugs I1 to I7 do (TESTING 8)
+apps/irr_book.cpp	options.check_every = *value; => ;	no unit test can break an invariant; with this edit scripts/planted.sh misses I1 to I7 (TESTING 8)
+apps/irr_book.cpp	for (std::size_t type = 0; type < counters.types.size(); ++type) { => for (std::size_t type = 0; type <= counters.types.size(); ++type) {	reads the first reject counter, which stays 0 (SPEC 7.2)
+apps/irr_book.cpp	for (std::size_t type = 0; type < counters.types.size(); ++type) { => for (std::size_t type = 1; type < counters.types.size(); ++type) {	byte 0 is no known type, so its count stays 0
+apps/irr_book.cpp	" < records\n", stderr); => " <= records\n", stderr);	the usage text
+apps/irr_book.cpp	if (std::fflush(stdout) != 0 || std::ferror(stdout) != 0) { => if (std::fflush(stdout) != 0 && std::ferror(stdout) != 0) {	both are set when the output cannot be written
+apps/irr_count.cpp	if (std::fflush(stdout) != 0 || std::ferror(stdout) != 0) { => if (std::fflush(stdout) != 0 && std::ferror(stdout) != 0) {	both are set when the output cannot be written

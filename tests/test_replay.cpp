@@ -368,7 +368,8 @@ TEST(ReplayRecord, LargestBodyAndIgnoredBits) {  // SPEC 14.2: zero field and un
 TEST(ReplayRecord, BodyPointer) {  // SPEC 14.2: the record points into the buffer
   Bytes one = hex(kRecordHex);
   one[26] = std::byte{0};
-  one[27] = std::byte{1};  // a body of one byte holds no block, but the decoder does not walk the blocks
+  one[27] = std::byte{1};
+  one[32] = std::byte{0xa5};  // a body of one byte holds no block, but the decoder does not walk the blocks
   const Raw raw(Bytes(one.begin(), one.begin() + 33));
   irr_record r{};
   ASSERT_EQ(irr_record_decode(raw.data(), raw.size(), &r), 33);
@@ -376,7 +377,7 @@ TEST(ReplayRecord, BodyPointer) {  // SPEC 14.2: the record points into the buff
   const auto s = session();
   std::vector<std::uint8_t> out(21);
   ASSERT_EQ(irr_packet_build(out.data(), out.size(), s.data(), &r), 21U);
-  EXPECT_EQ(out.back(), raw.data()[32]);
+  EXPECT_EQ(out.back(), 0xa5U);
 }
 
 TEST(ReplayPacket, AllEightBytesOfTheSequenceNumber) {  // SPEC 9.1: the vectors of T2.39 are all below 256
@@ -717,6 +718,14 @@ TEST(ReplayHistogram, T3_35_Vectors) {  // SPEC 14.6
   EXPECT_EQ(percentile(*b, 9'900), 990U);
   EXPECT_EQ(percentile(*b, 9'990), 999U);
   EXPECT_EQ(percentile(*b, 10'000), 1'000U);
+}
+TEST(ReplayHistogram, PercentileZeroIsTheSmallestValue) {  // SPEC 14.6: the rank is at least 1
+  irr_hist h{};
+  irr_hist_add(&h, 7);
+  irr_hist_add(&h, 9);
+  std::uint32_t us = 0;
+  EXPECT_EQ(irr_hist_percentile(&h, 0, &us), 1);
+  EXPECT_EQ(us, 7U);
 }
 TEST(ReplayHistogram, T3_35_Overflow) {
   const auto h = hist({5'000});
