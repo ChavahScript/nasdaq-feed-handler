@@ -47,7 +47,7 @@ while IFS=$'\t' read -r id moves what <&3; do
   if [ "$id" != none ]; then git apply "$root/tests/planted/$id.patch"; fi
   cmake --build "$build" -j4 --target irr_book >build.log 2>&1 || { tail -20 build.log >&2; die "$id does not build"; }
   code=0
-  gzip -dc "$data" | "$build/apps/irr_book" --checkpoint 0 >out.txt || code=$?
+  gzip -dc "$data" | "$build/apps/irr_book" --checkpoint 1000000000 >out.txt || code=$?
   line=$(grep '^referee ' out.txt)
   k=$(sed -n 's/^messages=.* K=\([0-9a-f]*\) .*/\1/p' out.txt)
   if [ "$id" = none ]; then base=$line base_k=$k; else git apply -R "$root/tests/planted/$id.patch"; fi

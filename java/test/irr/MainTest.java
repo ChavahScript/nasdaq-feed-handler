@@ -187,10 +187,21 @@ final class MainTest {
   @ParameterizedTest
   @ValueSource(strings = {
     "--nope", "x", "--limit", "--limit x", "--limit -1", "--checkpoint 0", "--checkpoint -5",
-    "--checkpoint", "--hashlog", "--limit 1 2", "--limit 99999999999999999999"
+    "--checkpoint", "--hashlog", "--limit 1 2", "--limit 99999999999999999999", "--limit +5",
+    "--limit 9223372036854775808", "--checkpoint 9223372036854775808", "--limit \u0665"
   })
   void wrongUsage(String args) throws IOException {
     assertEquals(new Result(1, ""), run(g1(), args.split(" ")));
+  }
+
+  @Test
+  void largestNumbers() throws IOException {
+    Result r = run(g1(), "--limit", "9223372036854775807", "--checkpoint", "9223372036854775807");
+    assertEquals(2, r.code());
+    assertTrue(r.out().startsWith("end=eof\nmessages=22 "));
+    assertEquals(1, run(g1(), "--limit", "").code());
+    assertEquals(1, run(g1(), "--limit", " 5").code());
+    assertTrue(run(g1(), "--limit", "007").out().startsWith("end=limit\nmessages=7 "));
   }
 
   @Test

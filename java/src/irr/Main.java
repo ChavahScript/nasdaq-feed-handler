@@ -34,6 +34,9 @@ final class Main {
     }
 
     private static long number(String s, long smallest) {
+      if (!s.matches("[0-9]+")) {  // parseLong also takes a sign and digits of other scripts
+        throw new IllegalArgumentException(s + ": not a number");
+      }
       long n = Long.parseLong(s);  // its exception is an IllegalArgumentException
       if (n < smallest) {
         throw new IllegalArgumentException(s + ": must be at least " + smallest);

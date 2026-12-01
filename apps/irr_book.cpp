@@ -22,7 +22,7 @@ namespace {
 struct Options {
   std::optional<std::string> hashlog;
   std::uint64_t limit = std::numeric_limits<std::uint64_t>::max();
-  std::uint64_t checkpoint = 1'000'000;  // 0: none
+  std::uint64_t checkpoint = 1'000'000;
   std::uint64_t check_every = 0;         // 0: never
 };
 
@@ -43,9 +43,9 @@ std::optional<Options> parse_options(int argc, char** argv) {
     }
     if (name == "--limit") {
       options.limit = *value;
-    } else if (name == "--checkpoint") {
+    } else if (name == "--checkpoint" && *value != 0) {
       options.checkpoint = *value;
-    } else if (name == "--check-every") {
+    } else if (name == "--check-every" && *value != 0) {
       options.check_every = *value;
     } else {
       return std::nullopt;

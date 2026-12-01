@@ -1182,6 +1182,8 @@ Thin programs. They parse arguments, open files and sockets, and call the core. 
 
 `--spin-us N` busy-waits N microseconds before the reply. It exists only to test the measuring rig (section 16.8).
 
+Numbers `N` of `irr_count`, `irr_book` and `irr.Main` are one or more ASCII digits and at most 9223372036854775807 (2^63 - 1, the largest a Java `long` holds). `--checkpoint` and `--check-every` are at least 1; without `--check-every` the invariants are never checked. Anything else is wrong usage. (Added Dec 1, 2026: this file named neither a range nor a meaning for 0, and the two books had read it differently.)
+
 | Exit code | Meaning |
 |---|---|
 | 0 | finished; no rejects, no gaps |

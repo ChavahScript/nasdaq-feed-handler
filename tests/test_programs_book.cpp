@@ -153,6 +153,16 @@ TEST(BookProgram, WrongUsage) {  // SPEC 15: exit code 1
   EXPECT_EQ(run(kProgram, "--no-such-option", binary_file(clean())).exit_code, 1);
   EXPECT_EQ(run(kProgram, "--limit", binary_file(clean())).exit_code, 1);
   EXPECT_EQ(run(kProgram, "--limit ten", binary_file(clean())).exit_code, 1);
+  // Both books take the same numbers: digits only, at most 2^63 - 1, and an interval is at least 1.
+  for (const char* wrong : {"--limit +5", "--limit -1", "--limit ''", "--limit ' 5'", "--limit 9223372036854775808",
+                            "--limit 18446744073709551615", "--checkpoint 0", "--checkpoint 9223372036854775808",
+                            "--check-every 0"}) {
+    const Outcome o = run(kProgram, wrong, binary_file(clean()));
+    EXPECT_EQ(o.exit_code, 1) << wrong;
+    EXPECT_EQ(o.out, "") << wrong;
+  }
+  EXPECT_EQ(run(kProgram, "--limit 9223372036854775807 --checkpoint 9223372036854775807 --check-every 007",
+                binary_file(clean())).exit_code, 0);
   EXPECT_EQ(run(kProgram, "--hashlog /no/such/directory/x", binary_file(clean())).exit_code, 1);
 }
 

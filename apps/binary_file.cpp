@@ -97,7 +97,7 @@ std::optional<std::uint64_t> parse_number(std::string_view text) noexcept {
   std::uint64_t value = 0;
   const char* const last = text.data() + text.size();
   const auto [stopped, error] = std::from_chars(text.data(), last, value);
-  if (error != std::errc{} || stopped != last) {
+  if (error != std::errc{} || stopped != last || value > kLargestNumber) {
     return std::nullopt;
   }
   return value;

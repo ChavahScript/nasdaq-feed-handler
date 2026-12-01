@@ -48,7 +48,8 @@ std::string_view end_name(End end) noexcept;
 // Reports on standard error what a wrong end means, and returns the exit code of the program.
 int exit_code(std::string_view program, End end, bool rejects);
 
-// A plain unsigned decimal number, or nothing.
+// What the programs accept for N (SPEC 15): digits only, at most 2^63 - 1, or nothing.
+inline constexpr std::uint64_t kLargestNumber = 0x7fff'ffff'ffff'ffff;
 std::optional<std::uint64_t> parse_number(std::string_view text) noexcept;
 
 }  // namespace irr::app
