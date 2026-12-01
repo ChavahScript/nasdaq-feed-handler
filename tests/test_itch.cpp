@@ -335,7 +335,9 @@ TEST(Itch, T1_18_BadPrintable) {
   no.at(31) = std::byte{'N'};
   Event e;
   ASSERT_EQ(itch::parse(no, e), ParseStatus::Ok);
-  if (const auto* m = as<itch::OrderExecutedWithPrice>(e)) EXPECT_FALSE(m->printable);
+  if (const auto* m = as<itch::OrderExecutedWithPrice>(e)) {
+    EXPECT_FALSE(m->printable);
+  }
 }
 
 TEST(Itch, NothingElseIsValidated) {  // SPEC 5.2: no time, price or symbol check, and the P side is free
@@ -469,7 +471,9 @@ void round_trip_add(bool attributed, std::uint64_t seed) {
     ASSERT_EQ(m.price, price);
     ASSERT_EQ(m.stock, stock);
     ASSERT_EQ(m.attributed, attributed);
-    if (attributed) ASSERT_EQ(m.mpid, mpid);
+    if (attributed) {
+      ASSERT_EQ(m.mpid, mpid);
+    }
   }
 }
 TEST(ItchRoundTrip, T1_22_A) { round_trip_add(false, seed_base() + 3); }
@@ -642,7 +646,9 @@ TEST(Itch, PropertyOnRandomBytes) {
       want = ParseStatus::BadField;
     }
     ASSERT_EQ(status, want);
-    if (status != ParseStatus::Ok) ASSERT_TRUE(is_sentinel(e));
+    if (status != ParseStatus::Ok) {
+      ASSERT_TRUE(is_sentinel(e));
+    }
   }
 }
 

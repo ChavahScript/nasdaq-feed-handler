@@ -375,7 +375,9 @@ TEST(ArbiterRandom, T2_29_Schedules) {
     ASSERT_TRUE(sink.bytes_ok);
     const std::set<std::uint64_t> missing = missing_of(sink.events);
     for (std::uint64_t s = 1; s <= messages; ++s) {
-      if (!sent.contains(s)) ASSERT_TRUE(missing.contains(s)) << s;  // a message nobody sent cannot arrive
+      if (!sent.contains(s)) {  // a message nobody sent cannot arrive
+        ASSERT_TRUE(missing.contains(s)) << s;
+      }
     }
     if (patient && overflow_before_end == 0) {
       // Third invariant, sharpened: with no timeout and no overflow, what is missing is what never arrived.

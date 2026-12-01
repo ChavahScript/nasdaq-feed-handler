@@ -149,7 +149,9 @@ TEST(Mold, SkipBlocks) {  // SPEC 9.2: skip <= count
   for (std::uint16_t skip = 0; skip <= 4; ++skip) {
     const View rest = skip_blocks(p, skip);
     EXPECT_EQ(rest.size(), p.blocks.size() - offsets.at(skip)) << skip;
-    if (!rest.empty()) EXPECT_EQ(rest.data(), p.blocks.data() + offsets.at(skip)) << skip;
+    if (!rest.empty()) {
+      EXPECT_EQ(rest.data(), p.blocks.data() + offsets.at(skip)) << skip;
+    }
   }
 }
 

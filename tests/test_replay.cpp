@@ -681,7 +681,9 @@ TEST(ReplayHistogram, NearestRankAgainstASortedList) {
       std::uint32_t us = 0;
       const int code = irr_hist_percentile(h.get(), p, &us);
       ASSERT_EQ(code, want > 4'095 ? 0 : 1);
-      if (code == 1) ASSERT_EQ(us, want);
+      if (code == 1) {
+        ASSERT_EQ(us, want);
+      }
     }
   }
 }

@@ -491,7 +491,9 @@ void flows(std::uint64_t first_seed, int count, std::uint64_t break_ppm) {
       const HeapCopy m(flow_message(rng, model, next_ref, ts, break_ppm));
       const Reject want = model.apply(m.view());
       ASSERT_EQ(book.apply(m.view()), want) << "message " << i + 1;
-      if (break_ppm == 0) ASSERT_EQ(want, Reject::None) << "message " << i + 1;
+      if (break_ppm == 0) {
+        ASSERT_EQ(want, Reject::None) << "message " << i + 1;
+      }
       ++seen.at(static_cast<std::size_t>(want));
       expect_same(book, model);
       if (i % 100 == 99) {
