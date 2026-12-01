@@ -1,4 +1,4 @@
-"""Tests of the Python tools: count_types, first_diff, tape_volume, loc, fetch_data. No network, no data file."""
+"""Tests of the Python tools. No network, no data file."""
 
 import contextlib
 import gzip
@@ -324,6 +324,36 @@ class FetchData(unittest.TestCase):
                 sys.stdin = old
             self.assertEqual(fetch_data.main(["--check-only", "--dir", self.where.name]), 1)
         self.assertEqual(os.listdir(self.where.name), [])
+
+
+class Replay(unittest.TestCase):
+    def run_tool(self, name, *args):
+        return subprocess.run([sys.executable, "-B", os.path.join(ROOT, "tools", name), *args], capture_output=True, text=True)
+
+    def test_vectors(self):  # SPEC 14.1, 14.4, 14.8 and TESTING 10
+        for name in ("make_replay.py", "predict_faults.py"):
+            done = self.run_tool(name, "--self-test")
+            self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+
+    def test_survivors(self):  # SPEC 14.4: 8 31 52 ... are dropped on A, 31 34 ... on B, so only 31 on both
+        messages = [bytes([0x53, i]) for i in range(41)]
+        body = [record(m) for m in messages]
+        head = b"IRRPLAY1IRRTEST001" + bytes(6) + (1).to_bytes(8, "big")
+        stream = head + b"".join(
+            bytes(8) + (i + 1).to_bytes(8, "big") + bytes(8) + (1).to_bytes(2, "big") + len(b).to_bytes(2, "big") + bytes(4) + b
+            for i, b in enumerate(body))
+        stream += bytes(8) + (42).to_bytes(8, "big") + bytes(8) + b"\xff\xff" + bytes(6)
+        with tempfile.TemporaryDirectory() as where:
+            source, left = os.path.join(where, "x.rpl"), os.path.join(where, "left")
+            with open(source, "wb") as handle:
+                handle.write(stream)
+            rates = ("--seed", "42", "--drop-a", "50000", "--drop-b", "50000", "--input", source, "--survivors", left)
+            for extra, expected in (((), body[:31] + body[32:]), (("--disjoint",), body)):
+                done = self.run_tool("predict_faults.py", *rates, *extra)
+                self.assertEqual(done.returncode, 0, done.stderr)
+                with open(left, "rb") as handle:
+                    self.assertEqual(handle.read(), b"".join(expected))
+            self.assertEqual(self.run_tool("predict_faults.py", "--packets", "5", "--survivors", left).returncode, 2)
 
 
 if __name__ == "__main__":

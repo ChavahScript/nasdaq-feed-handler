@@ -17,6 +17,7 @@
 #   --build DIR       preset directory or preset name, default build/linux-gcc
 #   --pace MODE       pacing of irr_send, default window:64
 #   --threads N       threads of irr_recv, default 2
+#   --queue N         queue capacity of irr_recv in batches, default 1024
 #   --gap-timeout-ms N                     default 50
 #   --out FILE        append one JSON object per run
 #
@@ -27,12 +28,12 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 tools=$root/tools
 python=${PYTHON:-python3}
 
-usage() { sed -n '2,26s/^# \{0,1\}//p' "$0"; }
+usage() { sed -n '2,27s/^# \{0,1\}//p' "$0"; }
 die() { echo "e2e_netns: $*" >&2; exit 1; }
 
 mode=lossless seed=42 drop=10000 dup=5000 delay=5000 max_delay=4
 input='' messages=50000 consumer=count hashlog='' garbage=0 sigint=0 suite=0
-build=$root/build/linux-gcc pace=window:64 threads=2 gap_timeout=50 out=''
+build=$root/build/linux-gcc pace=window:64 threads=2 queue=1024 gap_timeout=50 out=''
 while [ $# -gt 0 ]; do
   case $1 in
     --suite|--book|--garbage|--sigint|-h|--help) ;;
@@ -51,6 +52,7 @@ while [ $# -gt 0 ]; do
     --build) build=$2; shift ;;
     --pace) pace=$2; shift ;;
     --threads) threads=$2; shift ;;
+    --queue) queue=$2; shift ;;
     --gap-timeout-ms) gap_timeout=$2; shift ;;
     --out) out=$2; shift ;;
     --suite) suite=1 ;;
@@ -138,10 +140,11 @@ PY
 
 check() {
   "$python" - "$@" <<'PY'
-import json, sys
+import json, os, sys
 a = dict(x.split("=", 1) for x in sys.argv[1:])
 work, mode = a["work"], a["mode"]
 problems = []
+survivors_compared = None   # messages compared with the Java book that read only the predicted survivors
 
 def want(what, got, expected):
     if got != expected:
@@ -225,13 +228,25 @@ else:
             want("rejects", rejects, 0)
     if a["consumer"] == "book" and lost:
         want("some replies before the first gap compared", send.get("hash_ok", 0) > 0 or not a["expected"], True)
-    row = {"predicted": {k: v for k, v in predicted.items() if k != "lost_both_packets"},
+        survivors = f"{work}/survivors.hashlog"
+        if os.path.exists(survivors):
+            with open(survivors, "rb") as x, open(f"{work}/recv.hashlog", "rb") as y:
+                same = x.read() == y.read()
+            want("hash log equals the Java book's on the predicted survivors", same, True)
+            with open(f"{work}/survivors.txt", encoding="utf-8") as f:
+                lines_of_java = dict(x.split(" ", 1) for x in f.read().splitlines() if " " in x)
+            rejects_of_java = sum(int(x.split("=")[1]) for x in lines_of_java["rejects"].split())
+            want("rejects equal the Java book's on the predicted survivors", rejects, rejects_of_java)
+            survivors_compared = os.path.getsize(survivors) // 8
+    row = {"survivors_compared": survivors_compared,
+           "predicted": {k: v for k, v in predicted.items() if k != "lost_both_packets"},
            "send": send, "recv": recv}
     print(f"  packets {predicted.get('packets')}, lost on A {predicted.get('lost_a')}, on B "
           f"{predicted.get('lost_b')}, on both {predicted.get('lost_both')}; gap events "
           f"{arbiter.get('gaps')}; missing messages predicted {lost}, reported {arbiter.get('missing')}; "
           f"kernel drops {sum(x.get('kernel_drops', 0) for x in lines)}; {recv.get('consumer', {}).get('name')} "
-          f"hash {recv.get('consumer', {}).get('hash')}")
+          f"hash {recv.get('consumer', {}).get('hash')}"
+          + (f"; compared with the Java book on the survivors: {survivors_compared}" if survivors_compared else ""))
 for p in problems:
     print(f"  FAIL {p}")
 if a["out"]:
@@ -265,7 +280,7 @@ run_case() {
 
   local recv_args=(--if 10.77.0.1 --group-a 239.192.77.1 --group-b 239.192.77.2 --port 30777
                    --reply 10.77.0.2:30778 --start-seq 1 --gap-timeout-ms "$gap_timeout"
-                   --queue 1024 --threads "$threads" --consumer "$consumer")
+                   --queue "$queue" --threads "$threads" --consumer "$consumer")
   if [ "$consumer" = book ]; then recv_args+=(--hashlog "$work/recv.hashlog"); fi
   local send_pace=$pace
   if [ "$sigint" = 1 ]; then send_pace=fixed:5000; fi
@@ -321,7 +336,18 @@ run_case() {
     kill -KILL "$guard" 2>/dev/null || true
     wait "$guard" 2>/dev/null || true
     pids=()
+    rm -f -- "$work/survivors.hashlog"
+    if [ "$consumer" = book ] && [ "$mode" = independent ] && [ -e "$root/build/java/irr/Main.class" ] &&
+       command -v java >/dev/null; then
+      # The book behind the receiver must end like the Java book that reads what is predicted to arrive.
+      predict+=(--survivors "$work/survivors.itch")
+    fi
     "$python" "$tools/predict_faults.py" ${predict[@]+"${predict[@]}"} --input "$stream" >"$work/predict.json"
+    if [ -e "$work/survivors.itch" ]; then
+      java -Xmx3g -cp "$root/build/java" irr.Main --hashlog "$work/survivors.hashlog" <"$work/survivors.itch" \
+        >"$work/survivors.txt" || [ $? = 2 ] || die "the Java book failed on the predicted survivors"
+      rm -- "$work/survivors.itch"
+    fi
     [ -s "$work/send.json" ] || echo '{}' >"$work/send.json"
   fi
 

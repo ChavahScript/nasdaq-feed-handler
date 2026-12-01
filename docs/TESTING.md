@@ -275,7 +275,7 @@ Points to note: message 12 removes order 1001 by execution, with no delete. Mess
 | T3.36 `e2e` | a valid synthetic flow of 50,000 messages over two namespaces, disjoint loss, `BookConsumer` | hash log identical to Java's from the file |
 | T3.37 `local` | the whole day offline, C++ and Java | `cmp` and `diff` print nothing |
 | T3.38 `local` | the whole day over UDP, window 64, disjoint loss, seed 42 | hash log identical to Java's; zero gaps |
-| T3.39 `local` | the same, independent loss | the missing sequence numbers equal the prediction; flag bit 0 in every reply after the first gap; no hash compared after it; exit code 5 from both programs |
+| T3.39 `local` | the same, independent loss | the missing sequence numbers equal the prediction; flag bit 0 in every reply after the first gap; no hash compared after it by the sender; exit code 5 from both programs; the receiver's hash log and reject count equal those of the Java book that reads the file without the messages predicted missing (`tools/predict_faults.py --survivors`) |
 | T3.40 `local` | the outside checks O2 and O3 of section 9 (O4 comes after the release) | numbers recorded; differences explained |
 
 Order-of-checks cases (T3.10, T3.24). Live orders before the message are in brackets; all have locate 7 and 100 shares. These were run through both scratch books.
@@ -401,9 +401,10 @@ The source of O4 is not opened before both books are public.
 | `--seed` | integer; 42 in CI |
 | `--drop-ppm`, `--dup-ppm`, `--delay-ppm`, `--max-delay` | defaults 10000, 5000, 5000, 4 |
 | `--input` | a replay file; default is the synthetic one |
+| `--queue` | capacity of the queue in batches, default 1024; 1 makes the reader wait for the book thread |
 | `--build` | preset directory; CI runs it with the TSan build too |
 
-The script compares the set of missing sequence numbers with `tools/predict_faults.py`, not the number of gap events (SPEC 14.4).
+The script compares the set of missing sequence numbers with `tools/predict_faults.py`, not the number of gap events (SPEC 14.4). With `--book`, after losses on both lines, it also compares the receiver's hash log and reject count with the Java book's on the predicted survivors: the book is stale there, but it must be stale in exactly the predicted way.
 
 Prediction to compare with, seed 42, 10,000 ppm, first 100,000 packets: line A drops 1,036, line B drops 988, both drop packets 21884, 26904, 40307, 54072, 59716, 77439, 84320, 97873 and 98409. (Computed in C and in Python by scratch programs, identical.)
 

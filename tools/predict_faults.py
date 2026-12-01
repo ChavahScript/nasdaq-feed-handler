@@ -6,14 +6,20 @@ from the specification alone. It never sees the sender or the receiver.
   predict_faults.py --seed 42 --drop-a 10000 --drop-b 10000 --packets 100000
   predict_faults.py --seed 42 --drop-a 10000 --drop-b 10000 --input run.rpl
   predict_faults.py ... --input run.rpl --compare send.json   (exit 0 equal, 2 different)
+  predict_faults.py ... --input run.rpl --survivors left.itch
   predict_faults.py --self-test
 
 --compare takes a JSON object with the key "missing": a list of [first, last] pairs of
 sequence numbers. The two sides are compared as sets, not as numbers of events.
+
+--survivors writes the messages of every packet that reaches at least one line as BinaryFILE records
+(SPEC 3). A book that reads them from the file must end like a book behind a receiver that reported
+exactly the predicted messages missing.
 """
 
 import argparse
 import json
+import os
 import sys
 
 MASK = (1 << 64) - 1
@@ -96,7 +102,7 @@ def read_exact(stream, n):
 
 
 def packets_of(stream):
-    """(first sequence number, message count) of each data packet of a replay stream (SPEC 14.1)."""
+    """(first sequence number, message count, body) of each data packet of a replay stream (SPEC 14.1)."""
     header = read_exact(stream, 32)
     if header[:8] != b"IRRPLAY1":
         raise SystemExit("predict_faults: not a replay stream")
@@ -107,8 +113,7 @@ def packets_of(stream):
         body = int.from_bytes(record[26:28], "big")
         if count == END_COUNT:
             return
-        read_exact(stream, body)
-        yield first, count
+        yield first, count, read_exact(stream, body)
 
 
 def to_ranges(numbers):
@@ -238,6 +243,7 @@ def main():
     source.add_argument("--packets", type=int, help="predict for packets 0 to N-1, without a stream")
     source.add_argument("--input", help="replay stream; gives sequence numbers as well")
     p.add_argument("--compare", help="JSON with the key 'missing'; needs --input")
+    p.add_argument("--survivors", metavar="FILE", help="write the messages not predicted missing; needs --input")
     p.add_argument("--self-test", action="store_true", help="check the vectors of SPEC 14.4 and TESTING 10")
     args = p.parse_args()
     if args.self_test:
@@ -246,6 +252,8 @@ def main():
         p.error("give --packets, --input or --self-test")
     if args.compare and not args.input:
         p.error("--compare needs --input")
+    if args.survivors and not args.input:
+        p.error("--survivors needs --input")
 
     faults = Faults(args.seed, drop=(args.drop_a, args.drop_b), disjoint=args.disjoint)
     lost = [0, 0]
@@ -258,11 +266,13 @@ def main():
         if a and b:
             both.append(i)
             missing.extend(range(first, first + count))
+        return not (a and b)
 
     if args.input:
-        with open(args.input, "rb") as stream:
-            for first, count in packets_of(stream):
-                visit(packets, first, count)
+        with open(args.input, "rb") as stream, open(args.survivors or os.devnull, "wb") as survivors:
+            for first, count, body in packets_of(stream):
+                if visit(packets, first, count):
+                    survivors.write(body)  # blocks are BinaryFILE records already
                 packets += 1
                 messages += count
     else:
