@@ -115,7 +115,7 @@ One historical Nasdaq BX day (Dec 30, 2019) from Nasdaq's public sample files; t
 | End-to-end cases over two network namespaces, 4 builds, seeds 42 and 43; failed | 56; 0 | `scripts/e2e_netns.sh --suite` | [e2e-suites](results/e2e-suites.txt) |
 | Latency of any kind | [X] | needs the board and a Linux machine with a wired port |  |
 
-Machine: Apple M5, 10 cores, 16 GB, macOS 26.2 ([env-mac](results/env-mac.json)); the network runs in Ubuntu 26.04.1 LTS in a container on it, 6.12.76-linuxkit, GCC 15.2 ([env-linux](results/env-linux.json)). Commits: offline `22476d2`, network `e62bc9c`, fuzzing `a662649`, mutants `22476d2`; `core/`, `replay/` and `java/src/` are the same files in the first two.
+Machine: Apple M5, 10 cores, 16 GB, macOS 26.2 ([env-mac](results/env-mac.json)); the network runs in Ubuntu 26.04.1 LTS in a container on it, 6.12.76-linuxkit, GCC 15.2 ([env-linux](results/env-linux.json)). Commits: offline `22476d2`, network `e62bc9c`, fuzzing `a662649`, mutants `584c18e`; `core/`, `replay/` and `java/src/` are the same files in the first two.
 
 ## Repository map
 

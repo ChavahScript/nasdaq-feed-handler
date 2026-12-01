@@ -92,7 +92,7 @@ Filled only when the command has run on a named commit. All of it ran on the mac
 | Reported losses equal the prediction | `scripts/whole_day_net.sh --long` | `e62bc9c` | 2,636, 2,673 and 72,677 messages, equal as sets |
 | Planted bugs caught at the predicted place | `scripts/planted.sh` | `22476d2` | 24 of 24 (15 in the book, 1 arbiter, 1 queue, 7 for the invariant checker) |
 | The referee counters can fail | `scripts/referee_controls.sh` | `e62bc9c` | 5 of 5 planted bugs move the listed counter; one control shows what the day cannot test |
-| One-edit mutants | `tools/mutants.py` | `22476d2` | 810: 716 killed (17 of them by the time limit), 59 do not build, 35 survive with a listed reason, 0 without |
+| One-edit mutants | `tools/mutants.py` | `584c18e` | 810: 716 killed (17 of them by the time limit), 59 do not build, 35 survive with a listed reason, 0 without |
 | Two books agree after every message of the day | `scripts/whole_day.sh` | first at `c0f24ad`, recorded at `22476d2` | 29,156,757 messages, 0 mismatches; first run, first attempt |
 | The same over UDP with loss | `scripts/whole_day_net.sh` | `e62bc9c` | seeds 42 and 43, disjoint: 29,156,757 messages each, 0 mismatches |
 | Held-out seeds | `scripts/check_all.sh --differential` | `22476d2` | seeds 900001 to 900500, valid and hostile, 1,000 flows of 5,000 messages: no difference |

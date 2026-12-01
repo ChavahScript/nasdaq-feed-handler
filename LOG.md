@@ -62,7 +62,7 @@ Ran (the final runs; each wrote its file in `results/`):
 | `scripts/e2e_netns.sh --suite`, 4 builds, seeds 42 and 43 | `22476d2` | 56 cases passed, 0 failed |
 | `scripts/planted.sh` | `22476d2` | 24 of 24 caught at the listed place |
 | `scripts/referee_controls.sh` | `e62bc9c` | 5 of 5 bugs move their counter |
-| `tools/mutants.py` | `22476d2` | 810 mutants: 716 killed, 59 do not build, 35 survive with a listed reason |
+| `tools/mutants.py` | `584c18e` | 810 mutants: 716 killed, 59 do not build, 35 survive with a listed reason |
 | `scripts/fuzz.sh` (two at a time) | `a662649` | itch 709,197,755 in 1,801 s, 172 edges; book 24,787,446 in 1,801 s, 574 edges; mold 1,168,238,989 in 1,801 s, 42 edges; arbiter 21,095,994 in 1,801 s, 315 edges; 0 findings. `core/` and `fuzz/` did not change after that commit. Run with the same flags before the script existed; the script then read the logs (`--parse-only`) |
 | `scripts/whole_day.sh` | `22476d2` | 29,156,757 messages, 0 mismatches, 0 rejects, all twelve Cboe figures equal |
 | `scripts/whole_day_net.sh --long` | `e62bc9c` | 9 runs, all passed; 0 kernel drops |
@@ -100,7 +100,8 @@ Runs that failed, kept:
 - One-edit mutants before the new tests (an earlier form of `tools/mutants.py`, without sanitizers): 849 mutants, 669 killed, 86 did not build, 18 ran into the time limit, 76 survived. The survivors are the source of the two entries above; the rest are listed with a reason in `tests/mutants_accepted.tsv`.
 - `scripts/e2e_netns.sh --mode independent --book --seed 43 --queue 1 --pace window:1000`: FAIL. With 1,000 packets on their way and a queue of one batch the receiver's socket buffers (425,984 bytes, the cap of the container) overflowed: 45,977 kernel drops, 19,788 messages reported missing where 5 were predicted. Delivered and missing messages add up to 50,000, so nothing went uncounted. This is what MEASUREMENT 4 says about kernel drops; it is not a supported setting.
 - `scripts/referee_controls.sh`, first version: R3 expected `crossed` to rise. It did not and cannot (the lowest bid and the highest ask cross less often). The expectation was wrong, the control now names only `exec_best_price`.
-- While the mutants, the fuzzer and other work ran on the same Mac the load was above 30; no timing is reported from any of these runs.
+- The first two forms of the mutant runner ended a test that hung but not the program that the test had started: nine `irr_book` mutants in endless loops ran for up to 67 minutes next to everything else and were found only when the machine was cleaned up. Fixed in `tools/mutants.py` (the whole process group is ended); the sweep was run again and gave the same four numbers.
+- Because of that and of other work on the same Mac the load was above 30 during most runs; no timing is reported from any of them.
 
 Not checked: CI (nothing was pushed, so nothing ran on x86-64 or on GitHub's arm64 runners); `fuzz_itch` for more than 30 minutes; anything above window 64 at full length; the third-party book (O4); Nasdaq's and Cboe's terms; every row of [docs/PLAN.md](docs/PLAN.md) section 9.
 
