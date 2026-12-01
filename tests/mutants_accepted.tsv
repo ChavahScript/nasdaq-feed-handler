@@ -1,0 +1,23 @@
+# Mutants of tools/mutants.py that survive, and why no unit test can or need see them: file, edit, reason.
+core/src/mold.cpp	for (std::size_t i = 0; i < out.session.size(); ++i) { => for (std::size_t i = 0; i <= out.session.size(); ++i) {	the extra byte lands in the next field, which is written afterwards
+core/src/arbiter.cpp	auto& line_next = line_next_[line == 0 ? 0 : 1]; => auto& line_next = line_next_[line != 0 ? 0 : 1];	same behaviour: only the larger of the two values is ever used
+core/src/arbiter.cpp	auto& line_next = line_next_[line == 0 ? 0 : 1]; => auto& line_next = line_next_[line == 1 ? 0 : 1];	same behaviour: only the larger of the two values is ever used
+core/src/arbiter.cpp	auto& line_next = line_next_[line == 0 ? 0 : 1]; => auto& line_next = line_next_[line == 0 ? 1 : 1];	same behaviour: only the larger of the two values is ever used
+core/src/book.cpp	return (std::size_t{key.locate} << 8) | static_cast<std::size_t>(key.side); => return (std::size_t{key.locate} >> 8) | static_cast<std::size_t>(key.side);	a hash function: any value gives the same book
+core/src/book.cpp	return (std::size_t{key.locate} << 8) | static_cast<std::size_t>(key.side); => return (std::size_t{key.locate} << 9) | static_cast<std::size_t>(key.side);	a hash function: any value gives the same book
+core/src/book.cpp	return false; => return true;	inside check_invariants(), which no unit test can make false; the planted bugs I1 to I7 do (TESTING 8)
+core/src/book.cpp	return queued == orders_.size() && queued == live_orders(); => return queued == orders_.size() || queued == live_orders();	inside check_invariants(); live_orders() is orders_.size(), and a missing order already breaks H
+replay/packet.c	uint64_t v = 0; => uint64_t v = 1;	the start value is shifted out after eight bytes
+replay/packet.c	if (r.msg_count == 0 || r.body_len > IRR_MAX_BODY) return -1; => if (r.msg_count == 0 || r.body_len > IRR_MAX_BODY) return -2;	SPEC 14.2 says below 0
+replay/packet.c	if (r.msg_count == IRR_COUNT_END && r.body_len != 0) return -1; => if (r.msg_count == IRR_COUNT_END && r.body_len != 0) return -2;	SPEC 14.2 says below 0
+replay/packet.c	static void put_header(uint8_t *out, const uint8_t session[10], uint64_t seq, uint16_t count) { => static void put_header(uint8_t *out, const uint8_t session[11], uint64_t seq, uint16_t count) {	the number in an array parameter means nothing in C
+replay/faults.c	f.drop = 1; => f.drop = 2;	a flag: zero or not
+replay/faults.c	for (uint64_t back = i < cfg->max_delay ? i : cfg->max_delay; back > 0; back--) { => for (uint64_t back = i <= cfg->max_delay ? i : cfg->max_delay; back > 0; back--) {	same value when both are equal
+replay/faults.c	for (uint64_t back = n < cfg->max_delay ? n : cfg->max_delay; back > 0; back--) { => for (uint64_t back = n <= cfg->max_delay ? n : cfg->max_delay; back > 0; back--) {	same value when both are equal
+replay/schedule.c	s->started = 1; => s->started = 2;	a flag: zero or not
+replay/schedule.c	if (s->cap_ns > 0 && gap > s->cap_ns) gap = s->cap_ns; => if (s->cap_ns > 0 && gap >= s->cap_ns) gap = s->cap_ns;	same value when both are equal
+replay/reply.c	if (len != IRR_REPLY_LEN) return -1; => if (len != IRR_REPLY_LEN) return -2;	SPEC 14.2 says below 0
+replay/reply.c	if (load_be(buf, 4) != 0x49525231) return -1; => if (load_be(buf, 4) != 0x49525231) return -2;	SPEC 14.2 says below 0
+replay/reply.c	if (buf[4] != 1) return -1; => if (buf[4] != 1) return -2;	SPEC 14.2 says below 0
+replay/reply.c	if (h->n == 0) return -1; => if (h->n == 0) return -2;	SPEC 14.2 says below 0
+replay/reply.c	if (us > h->max) h->max = us; => if (us >= h->max) h->max = us;	same value when both are equal
