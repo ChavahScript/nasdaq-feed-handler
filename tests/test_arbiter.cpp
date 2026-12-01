@@ -200,6 +200,13 @@ TEST(Arbiter, R10_ExactTimeout) {
   s.A(2, 1, 10).tick(59).tick(60);
   s.expect("gap 1-1; run 2-2", {}, 3);
 }
+TEST(Arbiter, R10_TimeoutZero) {  // now - since >= 0 holds at once
+  ArbiterConfig c;
+  c.gap_timeout_ns = 0;
+  Scenario s(c);
+  s.A(2, 1, 10).tick(10);
+  s.expect("gap 1-1; run 2-2", {}, 3);
+}
 TEST(Arbiter, R5_LateOnlyWhenItOverlapsAGap) {
   Scenario s;
   s.A(1, 1, 0).A(3, 1, 0).tick(50).B(1, 1, 51).B(2, 1, 52).B(1, 2, 53);

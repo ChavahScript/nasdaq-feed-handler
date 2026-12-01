@@ -259,6 +259,36 @@ TEST(ReplayFaults, PlanAgainstAListOfHeldPackets) {  // SPEC 14.4, many settings
   }
 }
 
+TEST(ReplayFaults, ThresholdIsExact) {  // SPEC 14.4: below the threshold, floor of ppm x 2^32 / 1,000,000
+  // Packets whose draw r >> 32 equals threshold(ppm) exactly: not dropped at ppm, dropped at ppm + 1.
+  // Found with tools/predict_faults.py, seed 42, line A.
+  struct Row {
+    std::uint64_t i;
+    std::uint32_t ppm;
+  };
+  for (const Row row : {Row{894, 660'459}, Row{970, 946'841}, Row{1'351, 335'184}}) {
+    const irr_fault_cfg at = cfg(row.ppm, 0, 0, 0);
+    const irr_fault_cfg above = cfg(row.ppm + 1, 0, 0, 0);
+    EXPECT_EQ(irr_fault_decide(&at, 0, row.i).drop, 0U) << row.i;
+    EXPECT_EQ(irr_fault_decide(&above, 0, row.i).drop, 1U) << row.i;
+  }
+  // Draw ffffe7c7: below threshold(999,999) = ffffef39, above floor(999,999 x 2^32 / 1,000,001).
+  const irr_fault_cfg most = cfg(999'999, 0, 0, 0);
+  EXPECT_EQ(irr_fault_decide(&most, 0, 2'110'264).drop, 1U);
+}
+
+TEST(ReplayFaults, NothingIsWrittenBeyondTheRoomGiven) {  // SPEC 14.2: both return how many were written
+  const irr_fault_cfg c = cfg(0, 999'999, 999'999, 1);  // every packet copied and delayed by one
+  for (std::uint32_t cap = 0; cap <= 2; ++cap) {
+    Index out(cap);  // exactly this size: a write beyond it is seen by ASan
+    Index guarded(cap + 1U, 77);
+    EXPECT_EQ(irr_fault_plan(&c, 0, 5, out.data(), cap), cap);
+    EXPECT_EQ(out, Index(cap, 4));
+    EXPECT_EQ(irr_fault_flush(&c, 0, 5, guarded.data(), cap), cap);
+    EXPECT_EQ(guarded.back(), 77U);
+  }
+}
+
 // ---- T2.38: records ----
 
 TEST(ReplayRecord, T2_38_Vector) {
@@ -334,6 +364,32 @@ TEST(ReplayRecord, LargestBodyAndIgnoredBits) {  // SPEC 14.2: zero field and un
 }
 
 // ---- T2.39: packets ----
+
+TEST(ReplayRecord, BodyPointer) {  // SPEC 14.2: the record points into the buffer
+  Bytes one = hex(kRecordHex);
+  one[26] = std::byte{0};
+  one[27] = std::byte{1};  // a body of one byte holds no block, but the decoder does not walk the blocks
+  const Raw raw(Bytes(one.begin(), one.begin() + 33));
+  irr_record r{};
+  ASSERT_EQ(irr_record_decode(raw.data(), raw.size(), &r), 33);
+  EXPECT_EQ(r.body, raw.data() + 32);
+  const auto s = session();
+  std::vector<std::uint8_t> out(21);
+  ASSERT_EQ(irr_packet_build(out.data(), out.size(), s.data(), &r), 21U);
+  EXPECT_EQ(out.back(), raw.data()[32]);
+}
+
+TEST(ReplayPacket, AllEightBytesOfTheSequenceNumber) {  // SPEC 9.1: the vectors of T2.39 are all below 256
+  const auto s = session();
+  irr_record r{};
+  r.first_seq = 0x0102030405060708U;
+  r.msg_count = 0x090a;
+  std::vector<std::uint8_t> out(20);
+  ASSERT_EQ(irr_packet_build(out.data(), out.size(), s.data(), &r), 20U);
+  EXPECT_EQ(as_bytes(out.data(), out.size()), hex("49 52 52 54 45 53 54 30 30 31 01 02 03 04 05 06 07 08 09 0a"));
+  ASSERT_EQ(irr_heartbeat_build(out.data(), out.size(), s.data(), 0xf1f2f3f4f5f6f7f8U), 20U);
+  EXPECT_EQ(as_bytes(out.data(), out.size()), hex("49 52 52 54 45 53 54 30 30 31 f1 f2 f3 f4 f5 f6 f7 f8 00 00"));
+}
 
 TEST(ReplayPacket, T2_39_Data) {
   const Raw raw(hex(kRecordHex));
@@ -411,6 +467,15 @@ TEST(ReplaySchedule, T3_32_Vectors) {  // SPEC 14.5
     }
   }
 }
+TEST(ReplaySchedule, CapOfOneNanosecond) {  // SPEC 14.5: 0 means no cap, 1 is the smallest cap
+  irr_schedule s{};
+  irr_schedule_init(&s, 1, 1, 1);
+  EXPECT_EQ(irr_schedule_due(&s, 100), 0U);
+  EXPECT_EQ(irr_schedule_due(&s, 900), 1U);
+  EXPECT_EQ(irr_schedule_due(&s, 901), 2U);
+  EXPECT_EQ(irr_schedule_due(&s, 901), 2U);
+}
+
 TEST(ReplaySchedule, NeverGoesBack) {
   Rng rng(seed_base() + 52);
   for (int round = 0; round < 200; ++round) {

@@ -149,6 +149,16 @@ TEST(BookProgram, UnknownTypesAndRejectsAreCounted) {  // SPEC 7.7
   EXPECT_EQ(lines[3], "types A=1 D=1");
 }
 
+TEST(BookProgram, RecordsLongerThan255Bytes) {  // SPEC 3: there is no maximum length
+  for (const std::size_t size : {255U, 256U, 257U, 300U, 65'280U, 65'535U}) {
+    const Bytes big(size, std::byte{'A'});
+    const Outcome o = run(kProgram, "", binary_file({clean()[0], big, clean()[1], big, clean()[2]}));
+    EXPECT_EQ(o.exit_code, 2) << size;
+    EXPECT_TRUE(o.out.starts_with("end=eof\nmessages=5 unknown_types=0 live=0 ")) << size << o.out;
+    EXPECT_NE(o.out.find("bad_length=2 "), std::string::npos) << size << o.out;
+  }
+}
+
 TEST(BookProgram, WrongUsage) {  // SPEC 15: exit code 1
   EXPECT_EQ(run(kProgram, "--no-such-option", binary_file(clean())).exit_code, 1);
   EXPECT_EQ(run(kProgram, "--limit", binary_file(clean())).exit_code, 1);
