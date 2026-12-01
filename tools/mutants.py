@@ -18,6 +18,7 @@ import os
 import platform
 import queue
 import re
+import signal
 import subprocess
 import sys
 import tempfile
@@ -92,9 +93,14 @@ def mutants_of(path):
 
 
 def run(command, cwd, timeout):
+    """The exit code, or None after the time limit. The limit ends the whole group: a test starts programs of
+    its own, and one of those may be what never ends."""
+    process = subprocess.Popen(command, cwd=cwd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     try:
-        return subprocess.run(command, cwd=cwd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=timeout).returncode
+        return process.wait(timeout)
     except subprocess.TimeoutExpired:
+        os.killpg(process.pid, signal.SIGKILL)
+        process.wait()
         return None
 
 
