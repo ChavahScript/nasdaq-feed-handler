@@ -1,0 +1,15 @@
+# The Linux image of scripts/linux.sh: both compilers, CMake, Ninja, JDK 21,
+# Python and the network tools that scripts/e2e_netns.sh needs.
+# The base is pinned by digest; `scripts/linux.sh --versions` prints what is in it.
+FROM ubuntu:26.04@sha256:d66b366dac61b575bee2aef07e9c26e8070096fbe84a3d4d3eb0da069b5d76db
+
+ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 LC_ALL=C.UTF-8
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      ca-certificates clang cmake curl diffutils g++ gcc git iproute2 \
+      libc6-dev libclang-rt-dev llvm make ninja-build openjdk-21-jdk-headless \
+      patch procps python3 tcpdump util-linux \
+ && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /src
+CMD ["bash"]
