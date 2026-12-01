@@ -5,14 +5,16 @@
 #
 #   scripts/whole_day_net.sh [--out results/day-net.json] [--keep-stream] [--long]
 #
-# Five runs: lossless, then seeds 42 and 43 in disjoint and in independent mode, 1 percent loss on each line.
+# First the first 1,000,000 messages with the counting consumer (F, M2): lossless, disjoint and independent.
+# Then the whole day with the book: lossless, then seeds 42 and 43 in disjoint and in independent mode, 1 percent
+# loss on each line.
 # --long adds 5 percent on each line, seed 43, independent (about 20 minutes: each message lost on both lines
 # costs one gap timeout of 50 ms). The stream (1.1 GB) and the hash log are deleted afterwards.
 # Exit code 0: every run passed. 2: one did not.
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-usage() { sed -n '2,12s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
+usage() { sed -n '2,14s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
 die() { echo "whole_day_net: $*" >&2; exit 1; }
 data=data/20191230.BX_ITCH_50.gz stream=data/day.rpl log=build/java.hashlog out=results/day-net.json keep=0 long=0
 while [ $# -gt 0 ]; do
@@ -38,10 +40,19 @@ runs=build/whole_day/net.jsonl
   $python tools/make_replay.py --hashlog "$log" --window-ns 1000000 --max-payload 1400 --out "$stream"
 
 bad=0
-run() {
-  ${linux[@]+"${linux[@]}"} scripts/e2e_netns.sh --book --input "$stream" --hashlog "$log" \
-    --build linux-release --out "$here/$runs" "$@" || bad=1
+e2e() {
+  ${linux[@]+"${linux[@]}"} scripts/e2e_netns.sh --build linux-release --out "$here/$runs" "$@" || bad=1
 }
+run() { e2e --book --input "$stream" --hashlog "$log" "$@"; }
+
+million=data/day_million.rpl
+{ gzip -dc "$data" 2>/dev/null || true; } | $python tools/make_replay.py --limit 1000000 --window-ns 1000000 --out "$million"
+f_of_file=$({ gzip -dc "$data" 2>/dev/null || true; } | $python tools/count_types.py --limit 1000000 --stream-hash | sed -n 's/^F=//p')
+e2e --input "$million" --mode lossless
+e2e --input "$million" --mode disjoint --seed 42
+e2e --input "$million" --mode independent --seed 42
+find "$million" -delete
+
 run --mode lossless
 run --mode disjoint --seed 42
 run --mode disjoint --seed 43
@@ -49,9 +60,9 @@ run --mode independent --seed 42
 run --mode independent --seed 43
 if [ "$long" = 1 ]; then run --mode independent --seed 43 --drop-ppm 50000 --dup-ppm 0 --delay-ppm 0; fi
 
-$python - "$runs" "$out" <<'PY'
+$python - "$runs" "$out" "$f_of_file" <<'PY'
 import json, platform, subprocess, sys
-runs, out = sys.argv[1:]
+runs, out, f_of_file = sys.argv[1:]
 def git(*args):
     return subprocess.run(["git", *args], capture_output=True, text=True).stdout.strip()
 rows = []
@@ -60,7 +71,7 @@ for line in open(runs, encoding="utf-8"):
     s, p, send, recv = d["settings"], d["predicted"], d["send"], d["recv"]
     lines = [recv["line_a"], recv["line_b"]]
     rows.append({
-        "mode": s["mode"], "seed": p["seed"] if s["mode"] != "lossless" else None, "passed": d["passed"], "problems": d["problems"],
+        "consumer": s["consumer"], "mode": s["mode"], "seed": p["seed"] if s["mode"] != "lossless" else None, "passed": d["passed"], "problems": d["problems"],
         "drop_ppm": [send["line_a"]["drop_ppm"], send["line_b"]["drop_ppm"]],
         "copy_ppm": [send["line_a"]["dup_ppm"], send["line_b"]["dup_ppm"]],
         "delay_ppm": [send["line_a"]["delay_ppm"], send["line_b"]["delay_ppm"]], "max_delay": send["max_delay"],
@@ -70,12 +81,13 @@ for line in open(runs, encoding="utf-8"):
         "repaired_from_the_other_line": p["lost_a"] + p["lost_b"] - 2 * p["lost_both"],
         "gap_events": recv["arbiter"]["gaps"], "missing_messages_predicted": p["missing_messages"],
         "missing_messages_reported": recv["arbiter"]["missing"],
-        "missing_sets_equal": sorted(map(tuple, p["missing"])) == sorted(map(tuple, recv["missing_ranges"]))
-                              or {n for a, b in p["missing"] for n in range(a, b + 1)} == {n for a, b in recv["missing_ranges"] for n in range(a, b + 1)},
+        "missing_sets_equal": {n for a, b in p["missing"] for n in range(a, b + 1)} == {n for a, b in recv["missing_ranges"] for n in range(a, b + 1)},
         "kernel_drops": [x["kernel_drops"] for x in lines], "delivered": recv["consumer"]["messages"],
-        "rejects": recv["consumer"]["rejects"], "final_H": recv["consumer"]["hash"], "live": recv["consumer"]["live"],
+        "rejects": recv["consumer"]["rejects"],
+        "final_F" if s["consumer"] == "count" else "final_H": recv["consumer"]["hash"], "live": recv["consumer"]["live"],
         "replies": {k: send[k] for k in ("matched", "hash_ok", "hash_bad", "hash_skipped", "no_reply", "unknown_reply")},
-        "hash_log_equals_java": d["passed"] if p["missing_messages"] == 0 else None,
+        "hash_log_equals_java": d["passed"] if s["consumer"] == "book" and p["missing_messages"] == 0 else None,
+        "F_equals_count_types": recv["consumer"]["hash"] == f_of_file if s["consumer"] == "count" and p["missing_messages"] == 0 else None,
         "messages_compared_with_java_on_survivors": d["survivors_compared"],
         "arbiter": {k: recv["arbiter"][k] for k in ("dup", "partial", "pending_superseded", "late", "overflow")},
         "datagrams": [x["datagrams"] for x in lines], "queue": recv["queue"],
