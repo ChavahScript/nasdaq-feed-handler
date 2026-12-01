@@ -1,0 +1,11 @@
+--- a/core/src/book.cpp
++++ b/core/src/book.cpp
+@@ -175,7 +175,7 @@
+   level.shares += shares;
+   level.queue.push_back(ref);
+   const Order order{.locate = locate, .side = side, .price = price, .shares = shares,
+-                    .place = std::prev(level.queue.end())};
++                    .place = level.queue.begin()};
+   orders_.emplace(ref, order);
+   state_hash_ += contribution(ref, order);
+ }

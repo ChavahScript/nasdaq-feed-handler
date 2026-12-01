@@ -1,0 +1,10 @@
+--- a/core/src/book.cpp
++++ b/core/src/book.cpp
+@@ -186,7 +186,6 @@
+   Levels& levels = sides_.find(SideKey{order.locate, order.side})->second;
+   const auto level = levels.find(order.price);
+   level->second.shares -= order.shares;
+-  level->second.queue.erase(order.place);
+   if (level->second.queue.empty()) {
+     levels.erase(level);
+   }

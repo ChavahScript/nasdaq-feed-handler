@@ -1,0 +1,11 @@
+--- a/core/src/book.cpp
++++ b/core/src/book.cpp
+@@ -171,7 +171,7 @@
+ 
+ void Book::insert(std::uint64_t ref, std::uint16_t locate, itch::Side side, std::uint32_t price,
+                   std::uint32_t shares) {
+-  Level& level = sides_[SideKey{locate, side}][price];
++  Level& level = sides_[SideKey{locate, side}][price + 1];
+   level.shares += shares;
+   level.queue.push_back(ref);
+   const Order order{.locate = locate, .side = side, .price = price, .shares = shares,

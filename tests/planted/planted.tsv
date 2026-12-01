@@ -1,5 +1,7 @@
 # The planted bugs of TESTING 8. Each id has a patch tests/planted/<id>.patch against the committed tree
 # (git apply, a few characters each), applied by scripts/planted.sh in a temporary copy and never in place.
+# Column INV: the bug is planted where only check_invariants() of SPEC 7.5 looks, and irr_book --check-every 1 must
+# stop at the listed message of G1.
 # id	column	first message of G1	test program	test	bug
 P1	H	8	test_book	Book.T3_06_T3_07_GoldenScript	ignore C
 P2	H	9	test_book	Book.T3_06_T3_07_GoldenScript	treat X as D
@@ -18,3 +20,10 @@ P14	HK	3,1	test_book	Book.T3_06_T3_07_GoldenScript	arithmetic shift in mix64
 P15	H	18	test_book	Book.T3_06_T3_07_GoldenScript	accept an add with zero shares
 A1	-	-	test_arbiter	Arbiter.T2_15_S5_TimeoutFirst	after a gap, forget to set next
 Q1	-	-	test_queue_threads	QueueThreads.T2_36_CloseWakesBothSides	close forgets to wake a producer that waits on a full queue
+I1	INV	7	irr_book	check_invariants 2	a partial reduction forgets the total of the level
+I2	INV	12	irr_book	check_invariants 4	an empty level is kept
+I3	INV	10	irr_book	check_invariants 1	H forgets to subtract a removed order
+I4	INV	10	irr_book	check_invariants 3	a removed order stays in the queue of its level
+I5	INV	12	irr_book	check_invariants 3	an order with zero shares is kept
+I6	INV	3	irr_book	check_invariants 3	an order is put into the wrong level
+I7	INV	4	irr_book	check_invariants 3	an order remembers the wrong place in its queue

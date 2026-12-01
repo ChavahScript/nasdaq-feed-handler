@@ -64,6 +64,12 @@ first_difference() {
     END {for (i=1; i<=n; i++) if (i>m || want[i] != got[i]) {print i; exit} print 0}' \
     "$root/tests/data/g1_hk.txt" "$copy/got.txt"
 }
+# The message of G1 at which irr_book --check-every 1 reports a broken invariant and exits with 1.
+first_broken_invariant() {
+  local code=0
+  "$build/apps/irr_book" --check-every 1 <"$copy/g1.bin" >/dev/null 2>"$copy/inv.txt" || code=$?
+  [ "$code" = 1 ] && sed -n 's/.*invariant.* \([0-9][0-9]*\).*/\1/p' "$copy/inv.txt"
+}
 run_test() { # program, test: 0 passed, 1 failed, 2 the test does not exist
   local code=0
   # A bug may also make the test hang: 120 seconds, then it counts as failed.
@@ -98,14 +104,20 @@ while IFS=$'\t' read -r id column message program test what <&3; do
   if ! build_targets irr_book "$program"; then
     result=NO-BUILD detail="$what: $(grep -m1 'error' "$copy/build.log" || true)"
   else
-    h=$(first_difference 1) k=$(first_difference 2)
-    code=0; run_test "$program" "$test" || code=$?
+    code=0
+    if [ "$column" = INV ]; then
+      at=$(first_broken_invariant) || true
+      [ "$at" = "$message" ] && code=1 || result=WRONG
+    else
+      h=$(first_difference 1) k=$(first_difference 2)
+      run_test "$program" "$test" || code=$?
+    fi
     case $column in
       H) [ "$h" = "$message" ] || result=WRONG ;;
       HK) [ "$h,$k" = "$message" ] || result=WRONG ;;
     esac
-    case $column in -) ;; *) detail="$what: H differs first at $h, K at $k, listed $message" ;; esac
-    [ "$code" -eq 1 ] || result=SURVIVED
+    case $column in -) ;; INV) detail="$what: irr_book --check-every 1 stops at ${at:-none}, listed $message" ;; *) detail="$what: H differs first at $h, K at $k, listed $message" ;; esac
+    [ "$code" -eq 1 ] || [ "$result" = WRONG ] || result=SURVIVED
     [ "$code" -ne 2 ] || result=NO-TEST
     detail="$detail ($test)"
   fi

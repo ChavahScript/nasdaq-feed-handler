@@ -1,0 +1,12 @@
+--- a/core/src/book.cpp
++++ b/core/src/book.cpp
+@@ -187,9 +187,6 @@
+   const auto level = levels.find(order.price);
+   level->second.shares -= order.shares;
+   level->second.queue.erase(order.place);
+-  if (level->second.queue.empty()) {
+-    levels.erase(level);
+-  }
+   orders_.erase(found);
+ }
+ 

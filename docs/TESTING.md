@@ -348,6 +348,8 @@ Each patch changes a few characters and must apply to the committed book; a patc
 
 One more, for the arbiter: after a gap, forget to set `next` (S5 must fail). One for the queue: let `close` forget to wake a producer that waits on a full queue (T2.36 must run into its time limit; a scratch queue with this bug failed at once).
 
+The checker of SPEC 7.5 gets seven bugs of its own, I1 to I7, which break one invariant each (a level total, an empty level, the incremental H, a stale queue entry, an order of zero shares, the wrong level, the wrong place). `irr_book --check-every 1` must stop at the listed message of G1, found by hand from the table in 5.2: 7, 12, 10, 10, 12, 3 and 4. Without them nothing shows that `check_invariants()` can return false. (Added Dec 1, 2026, after a mutation sweep in which every `return false` of the checker could be turned into `return true` without a test noticing.)
+
 The referee counters of SPEC 7.6 get the same treatment, locally, because they need the data: `scripts/referee_controls.sh` runs the recorded day through books with a planted bug (`tests/planted/referee.tsv`) and fails if a listed counter does not move. R1, R2 and R4 change only the order inside a level, which H, K and V cannot see (SPEC 6.9).
 
 | # | Planted bug | Counter that must move |
