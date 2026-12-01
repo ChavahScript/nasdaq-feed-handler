@@ -77,7 +77,7 @@ if seq "$first" "$last" | xargs -P "$jobs" -I {} "${BASH_SOURCE[0]}" --one {}; t
   # message ends a file (SPEC 3), so `empty` stays 0.
   if [ "$kind" = hostile ] && [ "$flows" -ge 100 ]; then
     for reason in bad_length bad_field zero_shares unknown_ref locate_mismatch dup_ref over_reduce; do
-      find "$keep" -name "rejects-$kind-*.txt" -exec cat {} + | grep -q "$reason=[1-9]" ||
+      find "$keep" -name "rejects-$kind-*.txt" -exec cat {} + | grep "$reason=[1-9]" >/dev/null ||
         { echo "no hostile flow has $reason" >&2; exit 2; }
     done
   fi

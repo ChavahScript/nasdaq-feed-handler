@@ -1,0 +1,184 @@
+# The jobs of docs/TESTING.md section 2. The recorded day is never downloaded here.
+# Actions are pinned by commit hash; the version next to it is the tag the hash was looked up from.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CLANG: -DCMAKE_C_COMPILER=clang-22 -DCMAKE_CXX_COMPILER=clang++-22
+
+jobs:
+  gcc:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: g++ --version && cmake --version && ninja --version
+      - run: cmake --preset linux-gcc
+      - run: cmake --build --preset linux-gcc -j4
+      - run: ctest --preset linux-gcc -L unit -j4
+      - name: size guides of SPEC 1 (printed, not checked)
+        run: python3 tools/loc.py
+
+  clang:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cmake --preset linux-clang $CLANG
+      - run: cmake --build --preset linux-clang -j4
+      - run: ctest --preset linux-clang -L unit -j4
+
+  asan-ubsan:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cmake --preset linux-asan $CLANG
+      - run: cmake --build --preset linux-asan -j4
+      - run: ctest --preset linux-asan -L unit -j4
+
+  fuzz-smoke:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [itch, mold, arbiter, book]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cmake --preset linux-fuzz $CLANG
+      - run: cmake --build --preset linux-fuzz -j4 --target fuzz_${{ matrix.target }}
+      - name: 60 seconds on the committed seeds
+        run: |
+          mkdir -p fuzz/corpus/${{ matrix.target }} fuzz/findings
+          build/linux-fuzz/fuzz/fuzz_${{ matrix.target }} -max_total_time=60 -print_final_stats=1 \
+            -artifact_prefix=fuzz/findings/ fuzz/corpus/${{ matrix.target }} fuzz/seeds/${{ matrix.target }}
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: findings-${{ matrix.target }}
+          path: fuzz/findings/
+          if-no-files-found: ignore
+
+  tsan:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cmake --preset linux-tsan $CLANG
+      - run: cmake --build --preset linux-tsan -j4
+      - run: ctest --preset linux-tsan -L threads --no-tests=error
+      - name: the planted race T2.28 is there and was reported
+        run: ctest --preset linux-tsan -R T2.28_race_canary --no-tests=error -V
+
+  tsan-arm:
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cmake --preset linux-tsan $CLANG
+      - run: cmake --build --preset linux-tsan -j4
+      - run: ctest --preset linux-tsan -L threads --no-tests=error
+
+  replay-c:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: gcc, preset: linux-gcc, compiler: "" }
+          - { name: clang, preset: linux-asan, compiler: "-DCMAKE_C_COMPILER=clang-22 -DCMAKE_CXX_COMPILER=clang++-22" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cmake --preset ${{ matrix.preset }} ${{ matrix.compiler }} -DIRR_SANITIZE=address,undefined
+      - run: cmake --build --preset ${{ matrix.preset }} -j4 --target test_replay
+      - run: ctest --preset ${{ matrix.preset }} -R '^test_replay/' --no-tests=error
+
+  e2e:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - run: scripts/java_build.sh
+      - run: cmake --preset linux-gcc
+      - run: cmake --build --preset linux-gcc -j4
+      - name: T2.40 and T3.36
+        run: sudo env "PATH=$PATH" scripts/e2e_netns.sh --suite --seed 42 --build build/linux-gcc
+      - run: cmake --preset linux-tsan $CLANG
+      - run: cmake --build --preset linux-tsan -j4
+      - name: the same with the TSan build
+        run: sudo env "PATH=$PATH" scripts/e2e_netns.sh --suite --seed 42 --build build/linux-tsan
+
+  java:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - run: scripts/java_build.sh
+      - run: scripts/java_test.sh
+
+  differential:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - run: scripts/java_build.sh
+      - run: cmake --preset linux-gcc -DCMAKE_BUILD_TYPE=RelWithDebInfo
+      - run: cmake --build --preset linux-gcc -j4
+      - name: T3.28, valid flows
+        run: tests/differential.sh --kind valid --build build/linux-gcc
+      - name: T3.29, hostile flows
+        run: tests/differential.sh --kind hostile --build build/linux-gcc
+      - name: T3.30, planted bugs
+        run: scripts/planted.sh
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: differential
+          path: build/differential/
+          if-no-files-found: ignore
