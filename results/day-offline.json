@@ -1,0 +1,176 @@
+{
+ "what": "one historical Nasdaq BX day (2019-12-30) from Nasdaq's public sample files, offline",
+ "commit": "22476d23940b8e4d43a1e31061f2ee0812e3d44b",
+ "tree": "clean",
+ "machine": {
+  "system": "Darwin",
+  "arch": "arm64",
+  "environment": "results/env-mac.json"
+ },
+ "preset": "mac-release",
+ "data_sha256": "b7a56dafeaa8300308e24828b21f5595909b0fff3b5182b5c2f160917f76302f",
+ "everything_agreed": true,
+ "counts": {
+  "end": "end=eof",
+  "messages": 29156757,
+  "status": {
+   "ok": 29156757,
+   "empty": 0,
+   "unknown_type": 0,
+   "bad_length": 0,
+   "bad_field": 0
+  },
+  "lines": [
+   "type A length 36 count 12210139",
+   "type C length 36 count 2686",
+   "type D length 19 count 11821540",
+   "type E length 31 count 578839",
+   "type F length 40 count 45058",
+   "type H length 25 count 8961",
+   "type L length 26 count 6171",
+   "type N length 20 count 2241182",
+   "type P length 44 count 134385",
+   "type R length 39 count 8906",
+   "type S length 12 count 6",
+   "type U length 35 count 1741672",
+   "type V length 35 count 1",
+   "type X length 23 count 348198",
+   "type Y length 20 count 9013"
+  ],
+  "irr_count_equals_count_types": true,
+  "equal_first_million": true
+ },
+ "books": {
+  "end": "end=eof",
+  "messages": 29156757,
+  "unknown_types": 0,
+  "live": 0,
+  "H": "0000000000000000",
+  "K": "81dd040c0e40e29c",
+  "V": "0000000000000000",
+  "rejects": {
+   "empty": 0,
+   "bad_length": 0,
+   "bad_field": 0,
+   "zero_shares": 0,
+   "unknown_ref": 0,
+   "locate_mismatch": 0,
+   "dup_ref": 0,
+   "over_reduce": 0
+  },
+  "types": {
+   "A": 12210139,
+   "C": 2686,
+   "D": 11821540,
+   "E": 578839,
+   "F": 45058,
+   "H": 8961,
+   "L": 6171,
+   "N": 2241182,
+   "P": 134385,
+   "R": 8906,
+   "S": 6,
+   "U": 1741672,
+   "V": 1,
+   "X": 348198,
+   "Y": 9013
+  },
+  "hash_logs_identical": true,
+  "printed_lines_identical": true,
+  "compared_messages": 29156757,
+  "hash_log_sha256": {
+   "cpp": "bfc044915d324c734ea1bf2038b61fb357d4b9a6beafce5677f1e34c032ba077",
+   "java": "bfc044915d324c734ea1bf2038b61fb357d4b9a6beafce5677f1e34c032ba077"
+  },
+  "checkpoints": 29
+ },
+ "referee": {
+  "exec_total": 578839,
+  "exec_best_price": 578839,
+  "exec_front": 578839,
+  "crossed": 0
+ },
+ "volume": [
+  "shares tape A total=35311644 E=28236854 C=83884 P=6990906 Q=0 cboe=35311644 difference=0",
+  "shares tape B total=20353274 E=17665461 C=146674 P=2541139 Q=0 cboe=20353274 difference=0",
+  "shares tape C total=18855694 E=12555319 C=69415 P=6230960 Q=0 cboe=18855694 difference=0",
+  "shares all total=74520612 cboe=74520612 difference=0",
+  "trades tape A total=337985 E=274244 C=897 P=62844 Q=0 cboe=337985 difference=0",
+  "trades tape B total=144234 E=130511 C=960 P=12763 Q=0 cboe=144234 difference=0",
+  "trades tape C total=233678 E=174071 C=829 P=58778 Q=0 cboe=233678 difference=0",
+  "trades all total=715897 cboe=715897 difference=0",
+  "dollars tape A total=1125624290.2335 E=813386828.4018 C=2857492.9300 P=309379968.9017 Q=0.0000 cboe=1125624290.2335 difference=0.0000",
+  "dollars tape B total=1014224829.0690 E=863604945.7282 C=5204866.7700 P=145415016.5708 Q=0.0000 cboe=1014224829.0690 difference=0.0000",
+  "dollars tape C total=1041684676.5978 E=644753416.3456 C=3687195.5610 P=393244064.6912 Q=0.0000 cboe=1041684676.5978 difference=0.0000",
+  "dollars all total=3181533795.9003 cboe=3181533795.9003 difference=0.0000",
+  "note 13 x executions of test issues left out"
+ ],
+ "steps": [
+  {
+   "step": "irr_count",
+   "exit_code": 0,
+   "seconds": 2,
+   "command": "gzip -dc data/20191230.BX_ITCH_50.gz | build/mac-release/apps/irr_count > build/whole_day/irr_count.txt"
+  },
+  {
+   "step": "count_types",
+   "exit_code": 0,
+   "seconds": 20,
+   "command": "gzip -dc data/20191230.BX_ITCH_50.gz | uv run --no-project --python 3.13 python tools/count_types.py > build/whole_day/count_types.txt"
+  },
+  {
+   "step": "counts_equal",
+   "exit_code": 0,
+   "seconds": 0,
+   "command": "diff <(grep -v '^status' build/whole_day/irr_count.txt) build/whole_day/count_types.txt"
+  },
+  {
+   "step": "counts_1m",
+   "exit_code": 0,
+   "seconds": 1,
+   "command": "gzip -dc data/20191230.BX_ITCH_50.gz 2>/dev/null | build/mac-release/apps/irr_count --limit 1000000 | grep -v '^status' > build/whole_day/c1.txt; gzip -dc data/20191230.BX_ITCH_50.gz 2>/dev/null | uv run --no-project --python 3.13 python tools/count_types.py --limit 1000000 > build/whole_day/c2.txt; diff build/whole_day/c1.txt build/whole_day/c2.txt"
+  },
+  {
+   "step": "cpp_book",
+   "exit_code": 0,
+   "seconds": 11,
+   "command": "gzip -dc data/20191230.BX_ITCH_50.gz | build/mac-release/apps/irr_book --hashlog build/cpp.hashlog > build/whole_day/cpp.txt"
+  },
+  {
+   "step": "java_book",
+   "exit_code": 0,
+   "seconds": 11,
+   "command": "gzip -dc data/20191230.BX_ITCH_50.gz | java -Xmx3g -cp build/java irr.Main --hashlog build/java.hashlog > build/whole_day/java.txt"
+  },
+  {
+   "step": "hashlogs_equal",
+   "exit_code": 0,
+   "seconds": 0,
+   "command": "cmp build/cpp.hashlog build/java.hashlog"
+  },
+  {
+   "step": "lines_equal",
+   "exit_code": 0,
+   "seconds": 0,
+   "command": "diff <(grep -v '^referee' build/whole_day/cpp.txt) build/whole_day/java.txt"
+  },
+  {
+   "step": "hashlog_sha256",
+   "exit_code": 0,
+   "seconds": 1,
+   "command": "sha build/cpp.hashlog build/java.hashlog > build/whole_day/sha.txt"
+  },
+  {
+   "step": "tape_volume",
+   "exit_code": 0,
+   "seconds": 33,
+   "command": "gzip -dc data/20191230.BX_ITCH_50.gz | uv run --no-project --python 3.13 python tools/tape_volume.py > build/whole_day/tape.txt"
+  },
+  {
+   "step": "data_sha256",
+   "exit_code": 0,
+   "seconds": 0,
+   "command": "sha data/20191230.BX_ITCH_50.gz > build/whole_day/data_sha.txt"
+  }
+ ]
+}

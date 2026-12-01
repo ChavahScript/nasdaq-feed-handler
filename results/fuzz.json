@@ -1,0 +1,63 @@
+{
+ "what": "libFuzzer with ASan and UBSan, two targets at a time, from the committed seeds",
+ "commit": "a66264989256133eb77d69d822070aeda507e1fa",
+ "preset": "mac-fuzz",
+ "command": "scripts/fuzz.sh",
+ "hours_total": 2.0,
+ "executions_total": 1923320184,
+ "findings_total": 0,
+ "targets": [
+  {
+   "target": "fuzz_itch",
+   "seed": 634857268,
+   "seconds": 1801,
+   "executions": 709197755,
+   "executions_per_second": 393779,
+   "edges_covered": 172,
+   "features": 179,
+   "corpus_inputs": 30,
+   "peak_rss_mb": 505,
+   "exit_code": 0,
+   "findings": 0
+  },
+  {
+   "target": "fuzz_book",
+   "seed": 634945905,
+   "seconds": 1801,
+   "executions": 24787446,
+   "executions_per_second": 13763,
+   "edges_covered": 574,
+   "features": 3510,
+   "corpus_inputs": 977,
+   "peak_rss_mb": 576,
+   "exit_code": 0,
+   "findings": 0
+  },
+  {
+   "target": "fuzz_mold",
+   "seed": 2436941606,
+   "seconds": 1801,
+   "executions": 1168238989,
+   "executions_per_second": 648661,
+   "edges_covered": 42,
+   "features": 105,
+   "corpus_inputs": 21,
+   "peak_rss_mb": 806,
+   "exit_code": 0,
+   "findings": 0
+  },
+  {
+   "target": "fuzz_arbiter",
+   "seed": 2437330857,
+   "seconds": 1801,
+   "executions": 21095994,
+   "executions_per_second": 11713,
+   "edges_covered": 315,
+   "features": 1932,
+   "corpus_inputs": 537,
+   "peak_rss_mb": 717,
+   "exit_code": 0,
+   "findings": 0
+  }
+ ]
+}

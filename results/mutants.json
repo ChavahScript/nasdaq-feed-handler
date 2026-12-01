@@ -1,0 +1,236 @@
+{
+ "what": "one-edit mutants against the unit tests, with ASan and UBSan",
+ "commit": "22476d23940b8e4d43a1e31061f2ee0812e3d44b",
+ "command": "tools/mutants.py --out results/mutants.json",
+ "preset": "mac-asan",
+ "mutants": 810,
+ "outcomes": {
+  "killed": 699,
+  "does not build": 59,
+  "survived": 35,
+  "killed by the time limit": 17
+ },
+ "by_file": {
+  "core/src/itch.cpp": {
+   "killed": 88,
+   "does not build": 13
+  },
+  "core/src/mold.cpp": {
+   "killed": 34,
+   "does not build": 1,
+   "survived": 1
+  },
+  "core/src/arbiter.cpp": {
+   "killed": 78,
+   "survived": 3,
+   "does not build": 9
+  },
+  "core/src/book.cpp": {
+   "killed": 124,
+   "survived": 8,
+   "does not build": 9
+  },
+  "core/include/irr/queue.hpp": {
+   "does not build": 2,
+   "killed": 21,
+   "killed by the time limit": 11
+  },
+  "replay/packet.c": {
+   "killed": 72,
+   "survived": 4,
+   "does not build": 7
+  },
+  "replay/faults.c": {
+   "killed": 63,
+   "does not build": 2,
+   "survived": 2,
+   "killed by the time limit": 2
+  },
+  "replay/schedule.c": {
+   "does not build": 1,
+   "survived": 2,
+   "killed": 16
+  },
+  "replay/reply.c": {
+   "killed": 78,
+   "survived": 5,
+   "does not build": 2,
+   "killed by the time limit": 1
+  },
+  "apps/binary_file.cpp": {
+   "does not build": 6,
+   "killed": 39,
+   "survived": 3,
+   "killed by the time limit": 3
+  },
+  "apps/irr_book.cpp": {
+   "killed": 61,
+   "survived": 6,
+   "does not build": 4
+  },
+  "apps/irr_count.cpp": {
+   "killed": 25,
+   "does not build": 3,
+   "survived": 1
+  }
+ },
+ "survivors_with_a_reason": 31,
+ "survivors_without_a_reason": 0,
+ "survivors": [
+  {
+   "file": "apps/binary_file.cpp",
+   "edit": "constexpr std::size_t kBufferBytes = std::size_t{1} << 20; => constexpr std::size_t kBufferBytes = std::size_t{1} << 21;",
+   "reason": "the size of a buffer"
+  },
+  {
+   "file": "apps/binary_file.cpp",
+   "edit": "if (end_ - begin_ >= needed) { => if (end_ - begin_ > needed) {",
+   "reason": "reads ahead once more and hands over the same messages"
+  },
+  {
+   "file": "apps/binary_file.cpp",
+   "edit": "std::uint64_t value = 0; => std::uint64_t value = 1;",
+   "reason": "from_chars writes it before it is used"
+  },
+  {
+   "file": "apps/irr_book.cpp",
+   "edit": "\" < records\\n\", stderr); => \" <= records\\n\", stderr);",
+   "reason": "the usage text"
+  },
+  {
+   "file": "apps/irr_book.cpp",
+   "edit": "for (std::size_t type = 0; type < counters.types.size(); ++type) { => for (std::size_t type = 0; type <= counters.types.size(); ++type) {",
+   "reason": "reads the first reject counter, which stays 0 (SPEC 7.2)"
+  },
+  {
+   "file": "apps/irr_book.cpp",
+   "edit": "for (std::size_t type = 0; type < counters.types.size(); ++type) { => for (std::size_t type = 1; type < counters.types.size(); ++type) {",
+   "reason": "byte 0 is no known type, so its count stays 0"
+  },
+  {
+   "file": "apps/irr_book.cpp",
+   "edit": "if (std::fflush(stdout) != 0 || std::ferror(stdout) != 0) { => if (std::fflush(stdout) != 0 && std::ferror(stdout) != 0) {",
+   "reason": "both are set when the output cannot be written"
+  },
+  {
+   "file": "apps/irr_book.cpp",
+   "edit": "options.check_every = *value; => ;",
+   "reason": "no unit test can break an invariant; with this edit scripts/planted.sh misses I1 to I7 (TESTING 8)"
+  },
+  {
+   "file": "apps/irr_book.cpp",
+   "edit": "std::uint64_t check_every = 0; => std::uint64_t check_every = 1;",
+   "reason": "slower, same result: no unit test can break an invariant; the planted bugs I1 to I7 do (TESTING 8)"
+  },
+  {
+   "file": "apps/irr_count.cpp",
+   "edit": "if (std::fflush(stdout) != 0 || std::ferror(stdout) != 0) { => if (std::fflush(stdout) != 0 && std::ferror(stdout) != 0) {",
+   "reason": "both are set when the output cannot be written"
+  },
+  {
+   "file": "core/src/arbiter.cpp",
+   "edit": "auto& line_next = line_next_[line == 0 ? 0 : 1]; => auto& line_next = line_next_[line != 0 ? 0 : 1];",
+   "reason": "same behaviour: only the larger of the two values is ever used"
+  },
+  {
+   "file": "core/src/arbiter.cpp",
+   "edit": "auto& line_next = line_next_[line == 0 ? 0 : 1]; => auto& line_next = line_next_[line == 0 ? 1 : 1];",
+   "reason": "same behaviour: only the larger of the two values is ever used"
+  },
+  {
+   "file": "core/src/arbiter.cpp",
+   "edit": "auto& line_next = line_next_[line == 0 ? 0 : 1]; => auto& line_next = line_next_[line == 1 ? 0 : 1];",
+   "reason": "same behaviour: only the larger of the two values is ever used"
+  },
+  {
+   "file": "core/src/book.cpp",
+   "edit": "return (std::size_t{key.locate} << 8) | static_cast<std::size_t>(key.side); => return (std::size_t{key.locate} << 9) | static_cast<std::size_t>(key.side);",
+   "reason": "a hash function: any value gives the same book"
+  },
+  {
+   "file": "core/src/book.cpp",
+   "edit": "return (std::size_t{key.locate} << 8) | static_cast<std::size_t>(key.side); => return (std::size_t{key.locate} >> 8) | static_cast<std::size_t>(key.side);",
+   "reason": "a hash function: any value gives the same book"
+  },
+  {
+   "file": "core/src/book.cpp",
+   "edit": "return false; => return true;",
+   "reason": "inside check_invariants(), which no unit test can make false; the planted bugs I1 to I7 do (TESTING 8)"
+  },
+  {
+   "file": "core/src/book.cpp",
+   "edit": "return queued == orders_.size() && queued == live_orders(); => return queued == orders_.size() || queued == live_orders();",
+   "reason": "inside check_invariants(); live_orders() is orders_.size(), and a missing order already breaks H"
+  },
+  {
+   "file": "core/src/mold.cpp",
+   "edit": "for (std::size_t i = 0; i < out.session.size(); ++i) { => for (std::size_t i = 0; i <= out.session.size(); ++i) {",
+   "reason": "the extra byte lands in the next field, which is written afterwards"
+  },
+  {
+   "file": "replay/faults.c",
+   "edit": "for (uint64_t back = i < cfg->max_delay ? i : cfg->max_delay; back > 0; back--) { => for (uint64_t back = i <= cfg->max_delay ? i : cfg->max_delay; back > 0; back--) {",
+   "reason": "same value when both are equal"
+  },
+  {
+   "file": "replay/faults.c",
+   "edit": "for (uint64_t back = n < cfg->max_delay ? n : cfg->max_delay; back > 0; back--) { => for (uint64_t back = n <= cfg->max_delay ? n : cfg->max_delay; back > 0; back--) {",
+   "reason": "same value when both are equal"
+  },
+  {
+   "file": "replay/packet.c",
+   "edit": "if (r.msg_count == 0 || r.body_len > IRR_MAX_BODY) return -1; => if (r.msg_count == 0 || r.body_len > IRR_MAX_BODY) return -2;",
+   "reason": "SPEC 14.2 says below 0"
+  },
+  {
+   "file": "replay/packet.c",
+   "edit": "if (r.msg_count == IRR_COUNT_END && r.body_len != 0) return -1; => if (r.msg_count == IRR_COUNT_END && r.body_len != 0) return -2;",
+   "reason": "SPEC 14.2 says below 0"
+  },
+  {
+   "file": "replay/packet.c",
+   "edit": "static void put_header(uint8_t *out, const uint8_t session[10], uint64_t seq, uint16_t count) { => static void put_header(uint8_t *out, const uint8_t session[11], uint64_t seq, uint16_t count) {",
+   "reason": "the number in an array parameter means nothing in C"
+  },
+  {
+   "file": "replay/packet.c",
+   "edit": "uint64_t v = 0; => uint64_t v = 1;",
+   "reason": "the start value is shifted out after eight bytes"
+  },
+  {
+   "file": "replay/reply.c",
+   "edit": "if (buf[4] != 1) return -1; => if (buf[4] != 1) return -2;",
+   "reason": "SPEC 14.2 says below 0"
+  },
+  {
+   "file": "replay/reply.c",
+   "edit": "if (h->n == 0) return -1; => if (h->n == 0) return -2;",
+   "reason": "SPEC 14.2 says below 0"
+  },
+  {
+   "file": "replay/reply.c",
+   "edit": "if (len != IRR_REPLY_LEN) return -1; => if (len != IRR_REPLY_LEN) return -2;",
+   "reason": "SPEC 14.2 says below 0"
+  },
+  {
+   "file": "replay/reply.c",
+   "edit": "if (load_be(buf, 4) != 0x49525231) return -1; => if (load_be(buf, 4) != 0x49525231) return -2;",
+   "reason": "SPEC 14.2 says below 0"
+  },
+  {
+   "file": "replay/reply.c",
+   "edit": "if (us > h->max) h->max = us; => if (us >= h->max) h->max = us;",
+   "reason": "same value when both are equal"
+  },
+  {
+   "file": "replay/schedule.c",
+   "edit": "if (s->cap_ns > 0 && gap > s->cap_ns) gap = s->cap_ns; => if (s->cap_ns > 0 && gap >= s->cap_ns) gap = s->cap_ns;",
+   "reason": "same value when both are equal"
+  },
+  {
+   "file": "replay/schedule.c",
+   "edit": "s->started = 1; => s->started = 2;",
+   "reason": "a flag: zero or not"
+  }
+ ]
+}

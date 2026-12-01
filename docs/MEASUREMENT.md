@@ -1,6 +1,6 @@
 # Measurement
 
-What is measured, how, against what, how the numbers are reported, and which words may be used. Nothing here has been measured yet. Every `[X]` is filled by a command that is printed next to it.
+What is measured, how, against what, how the numbers are reported, and which words may be used. Sections 3 to 5 were measured on Dec 1, 2026 (files in [../results/](../results/)); section 6 has not been. Every `[X]` is filled by a command that is printed next to it.
 
 Definitions are in [SPEC.md](SPEC.md) (T and T net of wire in 16.6, histogram in 14.6). Tests are in [TESTING.md](TESTING.md).
 
@@ -39,10 +39,13 @@ Left out on purpose: serial numbers, MAC addresses, user names, Wi-Fi names.
 3. `cmp build/cpp.hashlog build/java.hashlog` prints nothing. `diff <(grep -v '^referee' build/cpp.txt) build/java.txt` prints nothing.
 4. `shasum -a 256` of both logs and the final K go into the table; then the logs are deleted.
 
+`scripts/whole_day.sh` does these steps and writes [day-offline.json](../results/day-offline.json); `scripts/whole_day_net.sh` does section 4 and writes [day-net.json](../results/day-net.json).
+
 | Run | Messages | Mismatches | Rejects (all reasons) | Final live orders | Final K | Log SHA-256 equal | Commit |
 |---|---|---|---|---|---|---|---|
-| offline, whole day | [X] | [X] | [X] | [X] | [X] | [X] | [X] |
-| over UDP, disjoint loss, seed 42 | [X] | [X] | [X] | [X] | [X] | [X] | [X] |
+| offline, whole day | 29,156,757 | 0 | 0 | 0 | `81dd040c0e40e29c` | yes, `bfc044915d324c73...` | `22476d2` |
+| over UDP, disjoint loss, seed 42 | 29,156,757 | 0 | 0 | 0 | not printed by `irr_recv` | yes, compared byte by byte | `e62bc9c` |
+| over UDP, disjoint loss, seed 43 | 29,156,757 | 0 | 0 | 0 | not printed by `irr_recv` | yes, compared byte by byte | `e62bc9c` |
 
 "Mismatches" counts messages whose H differs. After the first difference later ones mean little, so report the first message number too.
 
@@ -52,21 +55,26 @@ One row per run. "Predicted" comes from `tools/predict_faults.py`, which never s
 
 | Seed | Mode | Drop A, B (ppm) | Copy, delay (ppm) | Packets | Lost on A | Lost on B | Lost on both, predicted | Gap events | Messages missing: predicted, reported | Equal | Kernel drops |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 42 | disjoint | 10000, 10000 | 5000, 5000 | [X] | [X] | [X] | 0 | [X] | 0, [X] | [X] | [X] |
-| 42 | independent | 10000, 10000 | 5000, 5000 | [X] | [X] | [X] | [X] | [X] | [X], [X] | [X] | [X] |
-| 43 | independent | 50000, 50000 | 0, 0 | [X] | [X] | [X] | [X] | [X] | [X], [X] | [X] | [X] |
+| 42 | disjoint | 10000, 10000 | 5000, 5000 | 7,628,503 | 76,076 | 75,435 | 0 | 0 | 0, 0 | yes | 0 |
+| 43 | disjoint | 10000, 10000 | 5000, 5000 | 7,628,503 | 76,260 | 75,288 | 0 | 0 | 0, 0 | yes | 0 |
+| 42 | independent | 10000, 10000 | 5000, 5000 | 7,628,503 | 76,076 | 76,219 | 784 | 784 | 2,636, 2,636 | yes | 0 |
+| 43 | independent | 10000, 10000 | 5000, 5000 | 7,628,503 | 76,260 | 76,025 | 737 | 737 | 2,673, 2,673 | yes | 0 |
+| 43 | independent | 50000, 50000 | 0, 0 | 7,628,503 | 381,776 | 380,849 | 19,176 | 19,127 | 72,677, 72,677 | yes | 0 |
 
 If kernel drops are not zero the row is kept and marked: part of the loss was not ours, so "equal" is not expected. Lower the pace and run again; keep both rows.
+
+All rows: whole day, 29,156,757 messages in 7,628,503 packets (grouping window 1 ms, payload 1,400), `window:64`, two threads, gap timeout 50 ms, `scripts/whole_day_net.sh --long`, commit `e62bc9c`. In the first independent run at 1 percent the sender compared 21,884 replies before the first gap and skipped 7,605,835 after it; the receiver's whole hash log (29,154,121 messages) equals the Java book's on the predicted survivors. The closed loop never filled the queue (most batches held: 64 of 1,024) and the kernel dropped nothing.
 
 ## 5. Q3: outside checks
 
 | Check | Value | Expected | Explanation of the difference |
 |---|---|---|---|
-| Executions at the best price | [X] of [X] | near all | [X] |
-| Executions at the front of the queue | [X] of [X] | near all | [X] |
-| Crossed-book events, 09:30 to 16:00 | [X] | near 0 | [X] |
-| Shares against Cboe, tape A, B, C | [X] | equal or explained | [X] |
-| Trades against Cboe, tape A, B, C | [X] | equal or explained | [X] |
+| Executions at the best price | 578,839 of 578,839 | near all | none |
+| Executions at the front of the queue | 578,839 of 578,839 | near all | none. The counter can move: with new orders put at the front it reads 471,112 (`scripts/referee_controls.sh`, R1) |
+| Crossed-book events, 09:30 to 16:00 | 0 | near 0 | none. With replacements that keep the old price it reads 183,143 (P7) |
+| Shares against Cboe, tape A, B, C | 35,311,644; 20,353,274; 18,855,694 | equal or explained | 0; 0; 0 |
+| Trades against Cboe, tape A, B, C | 337,985; 144,234; 233,678 | equal or explained | 0; 0; 0 |
+| Dollars against Cboe, tape A, B, C | 1,125,624,290.2335; 1,014,224,829.0690; 1,041,684,676.5978 | equal or explained | 0; 0; 0 |
 | Third-party book (name, commit), after the release | [X] | same best prices at [X] checkpoints | [X] |
 
 ## 6. Q4 and Q5: send to reply

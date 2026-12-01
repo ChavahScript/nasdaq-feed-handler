@@ -44,3 +44,62 @@ Machine: macOS 26.2 on Apple M5, 16 GB; Apple clang 21.0.0; Homebrew clang 23.1.
 Not checked: the terms of the data; what a replacement does to queue priority on BX; whether the file ends with the empty record; anything that needs the whole file (only its first 2 MB and last 8 bytes were read); everything in SPEC 16 to 18 that needs hardware, and prices and stock there; whether the namespace script works in Docker Desktop's virtual machine; action versions for CI; every row marked `CHECK:`.
 
 Open questions: SPEC section 20, rows 1 to 4, are answered by the first whole-day run.
+
+### 2026-12-01  code, tests, integration and the whole day (M0 to M3)
+
+Changed: parser, book, decoder, arbiter, queue, receiver, replay core, sender, the Java book, tests, fuzz targets, tools, scripts and CI were written from the specification (commits `ba3a558` to `a662649`). Then all of it was brought together, run over the recorded day, and the documents were filled.
+
+First integration (commit `a662649`, before anything was changed): `ctest` in mac-debug, mac-release and mac-asan 162 of 162, mac-tsan 163 of 163; in the Linux image linux-gcc, linux-clang, linux-release and linux-asan 163 of 163, linux-tsan 164 of 164; Java 84 of 84; linux-fuzz and mac-fuzz build. No test failed, so no test was changed to make it pass.
+
+First whole-day run (commit `c0f24ad`): `cmp build/cpp.hashlog build/java.hashlog` and `diff` of the printed lines printed nothing. 29,156,757 messages, K `81dd040c0e40e29c`, SHA-256 of both hash logs `bfc044915d324c734ea1bf2038b61fb357d4b9a6beafce5677f1e34c032ba077`. There was never a first difference to look for.
+
+Ran (the final runs; each wrote its file in `results/`):
+
+| Command | Commit | Result |
+|---|---|---|
+| `scripts/check_all.sh --differential` (Mac) | `22476d2` | mac-debug 174 of 174; mac-release 174 of 174; mac-asan 174 of 174; mac-tsan 175 of 175; Java 89; 3,000 synthetic flows, no difference |
+| `scripts/linux.sh scripts/check_all.sh` | `22476d2` | linux-gcc 175 of 175; linux-clang 175 of 175; linux-release 175 of 175; linux-asan 175 of 175; linux-tsan 176 of 176 |
+| `scripts/e2e_netns.sh --suite`, 4 builds, seeds 42 and 43 | `22476d2` | 56 cases passed, 0 failed |
+| `scripts/planted.sh` | `22476d2` | 24 of 24 caught at the listed place |
+| `scripts/referee_controls.sh` | `e62bc9c` | 5 of 5 bugs move their counter |
+| `tools/mutants.py` | `22476d2` | 810 mutants: 716 killed, 59 do not build, 35 survive with a listed reason |
+| `scripts/fuzz.sh` (two at a time) | `a662649` | itch 709,197,755 in 1,801 s, 172 edges; book 24,787,446 in 1,801 s, 574 edges; mold 1,168,238,989 in 1,801 s, 42 edges; arbiter 21,095,994 in 1,801 s, 315 edges; 0 findings. `core/` and `fuzz/` did not change after that commit. Run with the same flags before the script existed; the script then read the logs (`--parse-only`) |
+| `scripts/whole_day.sh` | `22476d2` | 29,156,757 messages, 0 mismatches, 0 rejects, all twelve Cboe figures equal |
+| `scripts/whole_day_net.sh --long` | `e62bc9c` | 9 runs, all passed; 0 kernel drops |
+
+Numbers that are not in `results/`:
+
+| What | Value | Command |
+|---|---|---|
+| Invariants of SPEC 7.5 under ASan and UBSan, every 100,000 messages of the day | none broken, same K, exit code 0 | `gzip -dc data/20191230.BX_ITCH_50.gz \| build/mac-asan/apps/irr_book --check-every 100000` |
+| Both programs on 15 inputs times 25 argument lists | 60 of 375 differed before the fix below, 0 after it | scratch script |
+| A flow made of the fuzzer's own corpus for the book, 36,713 messages with every reject reason but `empty` | hash logs and lines identical | scratch script, `fuzz/corpus/book` |
+| `--queue 1` and `--queue 2`, 50,000 synthetic messages, disjoint and independent, also TSan | pass; up to 46,543 pushes had to wait | `scripts/e2e_netns.sh --book --queue 1 --mode independent --seed 43` |
+| `--threads 1`, disjoint and independent | pass | `scripts/e2e_netns.sh --book --threads 1 --mode independent --seed 42` |
+| Replacements that keep the price | 2,709 of 1,741,672 | scratch script |
+
+Found and fixed:
+
+```text
+FAULT  2026-12-01  found by 375 combinations of input and arguments through both programs  smallest input: any file with --checkpoint 0
+       cause: SPEC 15 named neither a range for N nor a meaning for 0; irr_book took 0 as "never" and any 64-bit number, irr.Main refused 0,
+       took a sign and digits of other scripts, and refused 2^63 and more  fixed in e91ad6f (SPEC 15, both programs)
+       tests added: BookProgram.WrongUsage, MainTest.wrongUsage, MainTest.largestNumbers
+FAULT  2026-12-01  found by one-edit mutants, not by a failing run: tests that were missing. Code unchanged.
+       cause: vectors with small numbers only. Sequence numbers above 255 (packet build, heartbeat), records above 255 bytes, inputs above 1 MiB,
+       the exact loss threshold, a too small output buffer, a schedule cap of 1 ns, a gap timeout of 0, invisible type bytes and the exit code of irr_count
+       tests added in 3e40a4d and b3c1f9a
+FAULT  2026-12-01  found by one-edit mutants: check_invariants() had never been seen to return false
+       fixed in 697ec40: seven planted bugs I1 to I7, each with its message in G1
+```
+
+Runs that failed, kept:
+
+- One-edit mutants before the new tests (an earlier form of `tools/mutants.py`, without sanitizers): 849 mutants, 669 killed, 86 did not build, 18 ran into the time limit, 76 survived. The survivors are the source of the two entries above; the rest are listed with a reason in `tests/mutants_accepted.tsv`.
+- `scripts/e2e_netns.sh --mode independent --book --seed 43 --queue 1 --pace window:1000`: FAIL. With 1,000 packets on their way and a queue of one batch the receiver's socket buffers (425,984 bytes, the cap of the container) overflowed: 45,977 kernel drops, 19,788 messages reported missing where 5 were predicted. Delivered and missing messages add up to 50,000, so nothing went uncounted. This is what MEASUREMENT 4 says about kernel drops; it is not a supported setting.
+- `scripts/referee_controls.sh`, first version: R3 expected `crossed` to rise. It did not and cannot (the lowest bid and the highest ask cross less often). The expectation was wrong, the control now names only `exec_best_price`.
+- While the mutants, the fuzzer and other work ran on the same Mac the load was above 30; no timing is reported from any of these runs.
+
+Not checked: CI (nothing was pushed, so nothing ran on x86-64 or on GitHub's arm64 runners); `fuzz_itch` for more than 30 minutes; anything above window 64 at full length; the third-party book (O4); Nasdaq's and Cboe's terms; every row of [docs/PLAN.md](docs/PLAN.md) section 9.
+
+Open questions: none in SPEC section 20, rows 1 to 4; they are answered there.

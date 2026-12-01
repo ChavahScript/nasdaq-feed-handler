@@ -1,0 +1,11 @@
+commit 22476d23940b8e4d43a1e31061f2ee0812e3d44b, Darwin arm64, 2026-12-01
+mac-debug: 100% tests passed out of 174
+mac-release: 100% tests passed out of 174
+mac-asan: 100% tests passed out of 174
+mac-tsan: 100% tests passed out of 175
+mac-fuzz: built, no warning
+java: 89 tests passed, 0 failed
+differential valid: 1000 flows of 5000 messages, seeds 1 to 1000: no difference
+differential hostile: 1000 flows of 5000 messages, seeds 1 to 1000: no difference
+differential valid: 500 flows of 5000 messages, seeds 900001 to 900500: no difference
+differential hostile: 500 flows of 5000 messages, seeds 900001 to 900500: no difference

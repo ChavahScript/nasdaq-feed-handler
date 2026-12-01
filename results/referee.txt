@@ -1,0 +1,7 @@
+none  ok       exit=0 K=same      exec_total=578839 exec_best_price=578839 exec_front=578839 crossed=0  (the book as committed)
+R1    ok       exit=0 K=same      exec_total=578839 exec_best_price=578839 exec_front=471112 crossed=0  (a new order goes to the front of its level)
+R2    ok       exit=0 K=same      exec_total=578839 exec_best_price=578839 exec_front=578836 crossed=0  (a replacement at the same price keeps its place)
+R3    ok       exit=0 K=same      exec_total=578839 exec_best_price=3893 exec_front=3893 crossed=0  (best bid and best ask are taken from the wrong end)
+R4    ok       exit=0 K=same      exec_total=578839 exec_best_price=578839 exec_front=557225 crossed=0  (a partly reduced order goes to the back of its level)
+P7    ok       exit=0 K=different exec_total=578839 exec_best_price=574903 exec_front=571213 crossed=183143  (U keeps the old price)
+P10   ok       exit=0 K=same      exec_total=578839 exec_best_price=578839 exec_front=578839 crossed=0  (U onto a live reference overwrites it (no such message in the day: nothing can change))

@@ -15,7 +15,7 @@ Read this file, then the parts of [docs/SPEC.md](docs/SPEC.md) and [docs/TESTING
 
 ## 2. Commands
 
-None works before its milestone has created it.
+Each has run on the commit that [LOG.md](LOG.md) names.
 
 ```sh
 cmake --preset mac-debug && cmake --build --preset mac-debug -j4 && ctest --preset mac-debug
@@ -24,7 +24,13 @@ cmake --preset mac-tsan  && cmake --build --preset mac-tsan  -j4 && ctest --pres
 cmake --preset mac-fuzz  && cmake --build --preset mac-fuzz  -j4     # Homebrew LLVM: /opt/homebrew/opt/llvm/bin/clang++
 cmake --preset linux-gcc && cmake --build --preset linux-gcc -j4 && ctest --preset linux-gcc
 sudo scripts/e2e_netns.sh --mode disjoint --seed 42                  # Linux, or a container
+scripts/linux.sh --privileged scripts/e2e_netns.sh --suite --seed 42  # the same on a Mac, in the Linux image
 scripts/java_build.sh && scripts/java_test.sh
+scripts/check_all.sh --differential                                  # every preset and test of this system
+scripts/planted.sh                                                   # the planted bugs of TESTING 8
+uv run --no-project --python 3.13 tools/mutants.py                   # one-edit mutants, about half an hour
+scripts/whole_day.sh && scripts/referee_controls.sh                  # need the data file
+scripts/whole_day_net.sh                                             # needs the data file and Docker or Linux
 uv run --no-project --python 3.13 tools/loc.py                       # size guides of SPEC 1
 ```
 

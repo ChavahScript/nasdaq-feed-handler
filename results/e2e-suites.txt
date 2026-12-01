@@ -1,0 +1,129 @@
+commit 22476d23940b8e4d43a1e31061f2ee0812e3d44b, in the Linux image of scripts/linux.sh
+== scripts/linux.sh --privileged scripts/e2e_netns.sh --suite --seed 42 --build linux-gcc
+  packets 46765, lost on A 0, on B 0, on both 0; gap events 0; missing messages predicted 0, reported 0; kernel drops 0; count hash 3b5338976eaba674
+pass T2.40 lossless
+  packets 46765, lost on A 477, on B 421, on both 0; gap events 0; missing messages predicted 0, reported 0; kernel drops 0; count hash 3b5338976eaba674
+pass T2.40 disjoint, seed 42
+  packets 46765, lost on A 477, on B 424, on both 3; gap events 3; missing messages predicted 3, reported 3; kernel drops 0; count hash 8b8aa10884c4d2d1
+pass T2.40 independent, seed 42
+  packets 46765, lost on A 0, on B 0, on both 0; gap events 0; missing messages predicted 0, reported 0; kernel drops 0; count hash 3b5338976eaba674
+pass T2.40 bad datagrams mixed in
+pass T2.40 SIGINT in the middle
+expected H: the Java book
+  packets 48115, lost on A 498, on B 430, on both 0; gap events 0; missing messages predicted 0, reported 0; kernel drops 0; book hash 77803579eadd5369
+pass T3.36 book, disjoint, seed 42
+  packets 48115, lost on A 498, on B 433, on both 3; gap events 3; missing messages predicted 3, reported 3; kernel drops 0; book hash eb49d1ebe689669f; compared with the Java book on the survivors: 49997
+pass book, independent, seed 42
+exit 0
+== scripts/linux.sh --privileged scripts/e2e_netns.sh --suite --seed 43 --build linux-gcc
+  packets 46765, lost on A 0, on B 0, on both 0; gap events 0; missing messages predicted 0, reported 0; kernel drops 0; count hash 3b5338976eaba674
+pass T2.40 lossless
+  packets 46765, lost on A 483, on B 449, on both 0; gap events 0; missing messages predicted 0, reported 0; kernel drops 0; count hash 3b5338976eaba674
+pass T2.40 disjoint, seed 43
+  packets 46765, lost on A 483, on B 454, on both 5; gap events 5; missing messages predicted 5, reported 5; kernel drops 0; count hash 3b84d752d76cd671
+pass T2.40 independent, seed 43
+  packets 46765, lost on A 0, on B 0, on both 0; gap events 0; missing messages predicted 0, reported 0; kernel drops 0; count hash 3b5338976eaba674
+pass T2.40 bad datagrams mixed in
+pass T2.40 SIGINT in the middle
+expected H: the Java book
+  packets 48115, lost on A 492, on B 469, on both 0; gap events 0; missing messages predicted 0, reported 0; kernel drops 0; book hash 77803579eadd5369
+pass T3.36 book, disjoint, seed 43
+  packets 48115, lost on A 492, on B 474, on both 5; gap events 5; missing messages predicted 5, reported 5; kernel drops 0; book hash 6f9114201a08707b; compared with the Java book on the survivors: 49995
+pass book, independent, seed 43
+exit 0
+== scripts/linux.sh --privileged scripts/e2e_netns.sh --suite --seed 42 --build linux-release
+  packets 46765, lost on A 0, on B 0, on both 0; gap events 0; missing messages predicted 0, reported 0; kernel drops 0; count hash 3b5338976eaba674
+pass T2.40 lossless
+  packets 46765, lost on A 477, on B 421, on both 0; gap events 0; missing messages predicted 0, reported 0; kernel drops 0; count hash 3b5338976eaba674
+pass T2.40 disjoint, seed 42
+  packets 46765, lost on A 477, on B 424, on both 3; gap events 3; missing messages predicted 3, reported 3; kernel drops 0; count hash 8b8aa10884c4d2d1
+pass T2.40 independent, seed 42
+  packets 46765, lost on A 0, on B 0, on both 0; gap events 0; missing messages predicted 0, reported 0; kernel drops 0; count hash 3b5338976eaba674
+pass T2.40 bad datagrams mixed in
+pass T2.40 SIGINT in the middle
+expected H: the Java book
+  packets 48115, lost on A 498, on B 430, on both 0; gap events 0; missing messages predicted 0, reported 0; kernel drops 0; book hash 77803579eadd5369
+pass T3.36 book, disjoint, seed 42
+  packets 48115, lost on A 498, on B 433, on both 3; gap events 3; missing messages predicted 3, reported 3; kernel drops 0; book hash eb49d1ebe689669f; compared with the Java book on the survivors: 49997
+pass book, independent, seed 42
+exit 0
+== scripts/linux.sh --privileged scripts/e2e_netns.sh --suite --seed 43 --build linux-release
+  packets 46765, lost on A 0, on B 0, on both 0; gap events 0; missing messages predicted 0, reported 0; kernel drops 0; count hash 3b5338976eaba674
+pass T2.40 lossless
+  packets 46765, lost on A 483, on B 449, on both 0; gap events 0; missing messages predicted 0, reported 0; kernel drops 0; count hash 3b5338976eaba674
+pass T2.40 disjoint, seed 43
+  packets 46765, lost on A 483, on B 454, on both 5; gap events 5; missing messages predicted 5, reported 5; kernel drops 0; count hash 3b84d752d76cd671
+pass T2.40 independent, seed 43
+  packets 46765, lost on A 0, on B 0, on both 0; gap events 0; missing messages predicted 0, reported 0; kernel drops 0; count hash 3b5338976eaba674
+pass T2.40 bad datagrams mixed in
+pass T2.40 SIGINT in the middle
+expected H: the Java book
+  packets 48115, lost on A 492, on B 469, on both 0; gap events 0; missing messages predicted 0, reported 0; kernel drops 0; book hash 77803579eadd5369
+pass T3.36 book, disjoint, seed 43
+  packets 48115, lost on A 492, on B 474, on both 5; gap events 5; missing messages predicted 5, reported 5; kernel drops 0; book hash 6f9114201a08707b; compared with the Java book on the survivors: 49995
+pass book, independent, seed 43
+exit 0
+== scripts/linux.sh --privileged scripts/e2e_netns.sh --suite --seed 42 --build linux-asan
+  packets 46765, lost on A 0, on B 0, on both 0; gap events 0; missing messages predicted 0, reported 0; kernel drops 0; count hash 3b5338976eaba674
+pass T2.40 lossless
+  packets 46765, lost on A 477, on B 421, on both 0; gap events 0; missing messages predicted 0, reported 0; kernel drops 0; count hash 3b5338976eaba674
+pass T2.40 disjoint, seed 42
+  packets 46765, lost on A 477, on B 424, on both 3; gap events 3; missing messages predicted 3, reported 3; kernel drops 0; count hash 8b8aa10884c4d2d1
+pass T2.40 independent, seed 42
+  packets 46765, lost on A 0, on B 0, on both 0; gap events 0; missing messages predicted 0, reported 0; kernel drops 0; count hash 3b5338976eaba674
+pass T2.40 bad datagrams mixed in
+pass T2.40 SIGINT in the middle
+expected H: the Java book
+  packets 48115, lost on A 498, on B 430, on both 0; gap events 0; missing messages predicted 0, reported 0; kernel drops 0; book hash 77803579eadd5369
+pass T3.36 book, disjoint, seed 42
+  packets 48115, lost on A 498, on B 433, on both 3; gap events 3; missing messages predicted 3, reported 3; kernel drops 0; book hash eb49d1ebe689669f; compared with the Java book on the survivors: 49997
+pass book, independent, seed 42
+exit 0
+== scripts/linux.sh --privileged scripts/e2e_netns.sh --suite --seed 43 --build linux-asan
+  packets 46765, lost on A 0, on B 0, on both 0; gap events 0; missing messages predicted 0, reported 0; kernel drops 0; count hash 3b5338976eaba674
+pass T2.40 lossless
+  packets 46765, lost on A 483, on B 449, on both 0; gap events 0; missing messages predicted 0, reported 0; kernel drops 0; count hash 3b5338976eaba674
+pass T2.40 disjoint, seed 43
+  packets 46765, lost on A 483, on B 454, on both 5; gap events 5; missing messages predicted 5, reported 5; kernel drops 0; count hash 3b84d752d76cd671
+pass T2.40 independent, seed 43
+  packets 46765, lost on A 0, on B 0, on both 0; gap events 0; missing messages predicted 0, reported 0; kernel drops 0; count hash 3b5338976eaba674
+pass T2.40 bad datagrams mixed in
+pass T2.40 SIGINT in the middle
+expected H: the Java book
+  packets 48115, lost on A 492, on B 469, on both 0; gap events 0; missing messages predicted 0, reported 0; kernel drops 0; book hash 77803579eadd5369
+pass T3.36 book, disjoint, seed 43
+  packets 48115, lost on A 492, on B 474, on both 5; gap events 5; missing messages predicted 5, reported 5; kernel drops 0; book hash 6f9114201a08707b; compared with the Java book on the survivors: 49995
+pass book, independent, seed 43
+exit 0
+== scripts/linux.sh --privileged scripts/e2e_netns.sh --suite --seed 42 --build linux-tsan
+  packets 46765, lost on A 0, on B 0, on both 0; gap events 0; missing messages predicted 0, reported 0; kernel drops 0; count hash 3b5338976eaba674
+pass T2.40 lossless
+  packets 46765, lost on A 477, on B 421, on both 0; gap events 0; missing messages predicted 0, reported 0; kernel drops 0; count hash 3b5338976eaba674
+pass T2.40 disjoint, seed 42
+  packets 46765, lost on A 477, on B 424, on both 3; gap events 3; missing messages predicted 3, reported 3; kernel drops 0; count hash 8b8aa10884c4d2d1
+pass T2.40 independent, seed 42
+  packets 46765, lost on A 0, on B 0, on both 0; gap events 0; missing messages predicted 0, reported 0; kernel drops 0; count hash 3b5338976eaba674
+pass T2.40 bad datagrams mixed in
+pass T2.40 SIGINT in the middle
+expected H: the Java book
+  packets 48115, lost on A 498, on B 430, on both 0; gap events 0; missing messages predicted 0, reported 0; kernel drops 0; book hash 77803579eadd5369
+pass T3.36 book, disjoint, seed 42
+  packets 48115, lost on A 498, on B 433, on both 3; gap events 3; missing messages predicted 3, reported 3; kernel drops 0; book hash eb49d1ebe689669f; compared with the Java book on the survivors: 49997
+pass book, independent, seed 42
+exit 0
+== scripts/linux.sh --privileged scripts/e2e_netns.sh --suite --seed 43 --build linux-tsan
+  packets 46765, lost on A 0, on B 0, on both 0; gap events 0; missing messages predicted 0, reported 0; kernel drops 0; count hash 3b5338976eaba674
+pass T2.40 lossless
+  packets 46765, lost on A 483, on B 449, on both 0; gap events 0; missing messages predicted 0, reported 0; kernel drops 0; count hash 3b5338976eaba674
+pass T2.40 disjoint, seed 43
+  packets 46765, lost on A 483, on B 454, on both 5; gap events 5; missing messages predicted 5, reported 5; kernel drops 0; count hash 3b84d752d76cd671
+pass T2.40 independent, seed 43
+  packets 46765, lost on A 0, on B 0, on both 0; gap events 0; missing messages predicted 0, reported 0; kernel drops 0; count hash 3b5338976eaba674
+pass T2.40 bad datagrams mixed in
+pass T2.40 SIGINT in the middle
+expected H: the Java book
+  packets 48115, lost on A 492, on B 469, on both 0; gap events 0; missing messages predicted 0, reported 0; kernel drops 0; book hash 77803579eadd5369
+pass T3.36 book, disjoint, seed 43
+  packets 48115, lost on A 492, on B 474, on both 5; gap events 5; missing messages predicted 5, reported 5; kernel drops 0; book hash 6f9114201a08707b; compared with the Java book on the survivors: 49995
+pass book, independent, seed 43
+exit 0

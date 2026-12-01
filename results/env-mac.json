@@ -1,0 +1,50 @@
+{
+  "code": {
+    "commit": "22476d23940b8e4d43a1e31061f2ee0812e3d44b",
+    "tree": "clean",
+    "preset": "mac-release",
+    "compiler": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
+    "flags": "CMAKE_BUILD_TYPE=Release\nCMAKE_CXX_FLAGS=\nCMAKE_CXX_FLAGS_DEBUG=-g\nCMAKE_CXX_FLAGS_RELEASE=-O3 -DNDEBUG\nIRR_SANITIZE="
+  },
+  "versions": {
+    "cmake": "cmake version 4.5.1",
+    "ninja": "1.13.2",
+    "clang": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
+    "llvm": "Homebrew clang version 23.1.5",
+    "gcc": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
+    "java": "openjdk version \"21.0.8\" 2025-07-15 LTS",
+    "uv": "uv 0.13.8 (Homebrew 2026-11-12 aarch64-apple-darwin)",
+    "python": "Python 3.14.6",
+    "docker": "Docker version 29.4.0, build 9d7ad9f"
+  },
+  "machine": {
+    "processor": "Apple M5",
+    "cores": "10",
+    "memory": "17179869184",
+    "kernel": "Darwin 25.2.0 arm64",
+    "system": "macOS 26.2",
+    "container": "no",
+    "power": "AC Power",
+    "governor": "unknown",
+    "c_states": "unknown",
+    "turbo_disabled": "unknown",
+    "smt": "unknown"
+  },
+  "network": {
+    "interface": "unknown",
+    "driver": "unknown",
+    "coalescing": "unknown",
+    "eee": "unknown",
+    "speed": "unknown",
+    "duplex": "unknown",
+    "interrupt_affinity": "unknown",
+    "rmem_max": "unknown",
+    "busy_poll": "unknown"
+  },
+  "run": {
+    "program": "irr_count, irr_book, irr.Main, tape_volume.py",
+    "sender": "unknown",
+    "data_file": "20191230.BX_ITCH_50.gz",
+    "data_sha256": "b7a56dafeaa8300308e24828b21f5595909b0fff3b5182b5c2f160917f76302f"
+  }
+}

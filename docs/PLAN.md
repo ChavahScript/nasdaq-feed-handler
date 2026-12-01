@@ -2,16 +2,16 @@
 
 Milestones, what makes each one done, and what is left out. What each part must do is in [SPEC.md](SPEC.md); test names such as T1.03 and S4 are in [TESTING.md](TESTING.md).
 
-A box is ticked only when a command has shown it on the commit named in [../LOG.md](../LOG.md). Nothing is ticked today.
+A box is ticked only when a command has shown it on the commit named in [../LOG.md](../LOG.md). **CI has not run yet** (nothing has been pushed), so a box that says "in CI" is open even where the same command passed on the Mac and in the Linux image; the line under it says what did pass.
 
 ## 1. Order
 
 | Milestone | What exists at the end | Stop line | State |
 |---|---|---|---|
-| M0 | toolchain checked, data fetched, empty repository with CI | | not started |
-| M1 | C++20 parser, byte vectors, fuzzing in CI | 1 | not started |
-| M2 | MoldUDP64, arbiter, queue, receiver threads on Linux, C replay core part 1 | 2 | not started |
-| M3 | C++ book and Java 21 book compared after every message of one BX day, offline and over UDP with seeded loss | 3 | not started |
+| M0 | toolchain checked, data fetched, empty repository with CI | | done, except CI |
+| M1 | C++20 parser, byte vectors, fuzzing in CI | 1 | built, shown locally; tag waits for CI |
+| M2 | MoldUDP64, arbiter, queue, receiver threads on Linux, C replay core part 1 | 2 | built, shown locally; tag waits for CI |
+| M3 | C++ book and Java 21 book compared after every message of one BX day, offline and over UDP with seeded loss | 3 | built, shown locally; tag waits for CI and 3.5 more hours of `fuzz_itch` |
 | M4 | an Ethernet board as sender | 4 | designed, not built |
 | M5 | fast book | | designed, not built |
 
@@ -23,19 +23,22 @@ Rules:
 
 ## 2. M0: machine and repository
 
-- [ ] `cmake --version`, `ninja --version` and `java -version` print the versions recorded in [DATA.md](DATA.md) section 6.
-- [ ] LLVM's own clang links a trivial target with `-fsanitize=fuzzer`.
-- [ ] `data/20191230.BX_ITCH_50.gz` is 390,561,039 bytes, `gzip -t` passes, and its SHA-256 is written in DATA.md.
+- [x] `cmake --version`, `ninja --version` and `java -version` print the versions recorded in [DATA.md](DATA.md) section 6.
+- [x] LLVM's own clang links a trivial target with `-fsanitize=fuzzer`.
+- [x] `data/20191230.BX_ITCH_50.gz` is 390,561,039 bytes, `gzip -t` passes, and its SHA-256 is written in DATA.md.
 - [ ] CI is green on an empty repository (configure and zero tests).
 - [ ] Two network namespaces joined by a veth pair pass one multicast datagram, in a Linux container and in CI.
+  Container: yes (`scripts/linux.sh --privileged scripts/e2e_netns.sh --suite`). CI: not run.
 
 ## 3. M1: parser (stop line 1)
 
 Tasks: `message_length` and `parse` (SPEC 5); test vectors; fuzz target and seeds; sanitizer presets and CI jobs; `irr_count` and `tools/count_types.py`.
 
 - [ ] T1.01 to T1.23 pass in Debug and under ASan and UBSan, on GCC and Clang in CI.
+  Local: pass with Apple clang 21, GCC 15.2 and Clang 21.1.8 ([tests-mac](../results/tests-mac.txt), [tests-linux](../results/tests-linux.txt)). CI: not run.
 - [ ] `fuzz_itch` ran 30 minutes locally and 60 seconds in CI; executions, coverage and findings are in LOG.md.
-- [ ] For the whole day, `irr_count` and `count_types.py` print the same counts by type, with 0 for every status other than `Ok` (or the difference is explained).
+  Local: 1,801 s, 709,197,755 executions, no finding. CI: not run.
+- [x] For the whole day, `irr_count` and `count_types.py` print the same counts by type, with 0 for every status other than `Ok` (or the difference is explained).
 
 True at stop line 1: a C++20 parser for a real exchange format, tested from constructed byte vectors, fuzzed under two sanitizers in CI. Not true: order book, networking, threads.
 
@@ -44,10 +47,11 @@ True at stop line 1: a C++20 parser for a real exchange format, tested from cons
 Tasks: MoldUDP64 decoder (SPEC 9); arbiter (10); bounded queue (11); receiver (12, 13); replay core part 1 in C (14.1 to 14.4); `irr_send`, network-namespace script, `predict_faults.py`, TSan and arm64 jobs.
 
 - [ ] T2.01 to T2.40 pass; `ctest -L threads` is clean under TSan on x86-64 and on arm64. T4.03 (host digest) passes.
-- [ ] Lossless run of 1,000,000 messages over multicast between two network namespaces: F equals F of the file prefix.
-- [ ] Disjoint loss (seed 42, 1 percent on each line, copies 0.5 percent, delays 0.5 percent up to 4): zero gaps, same F.
-- [ ] Independent loss (same seed and rates): the messages reported missing are exactly those of the packets `predict_faults.py` lists as dropped on both lines (compared as a set of sequence numbers).
-- [ ] SIGINT ends the program within 1 second, with counters printed, under TSan.
+  arm64: yes, on macOS and in the Linux image. x86-64: not run (CI has it).
+- [x] Lossless run of 1,000,000 messages over multicast between two network namespaces: F equals F of the file prefix.
+- [x] Disjoint loss (seed 42, 1 percent on each line, copies 0.5 percent, delays 0.5 percent up to 4): zero gaps, same F.
+- [x] Independent loss (same seed and rates): the messages reported missing are exactly those of the packets `predict_faults.py` lists as dropped on both lines (compared as a set of sequence numbers).
+- [x] SIGINT ends the program within 1 second, with counters printed, under TSan.
 
 True at stop line 2: multithreaded C++20 on Linux, UDP multicast sockets, gap repair from a second simulated line, TSan clean; a C module with tests. Not true: order book, Java, physical network, latency.
 
@@ -56,13 +60,15 @@ True at stop line 2: multithreaded C++20 on Linux, UDP multicast sockets, gap re
 Tasks: C++ book with H, K, V and the referee counters (SPEC 6, 7); Java book, written without reading the C++ (8); differential harness and planted bugs; replay core part 2 in C (14.5, 14.6); whole day offline and over UDP; outside checks O2 and O3.
 
 - [ ] T3.01 to T3.36 pass in CI, C++ and Java. T3.37 to T3.40 are done locally and logged.
-- [ ] Every planted bug in TESTING section 8 makes the comparison fail at the message listed there.
-- [ ] Whole day offline: `cmp build/cpp.hashlog build/java.hashlog` prints nothing; both programs print the same lines; `[X]` messages, `[X]` mismatches.
-- [ ] Whole day over UDP with disjoint loss: the receiver's hash log is identical to Java's.
-- [ ] Whole day with independent loss: the missing sequence numbers equal the prediction; the sticky flag is set; no claim of agreement after the first gap.
-- [ ] Volume by tape compared with Cboe's published figures, difference explained.
+  All of them locally. CI: not run.
+- [x] Every planted bug in TESTING section 8 makes the comparison fail at the message listed there.
+- [x] Whole day offline: `cmp build/cpp.hashlog build/java.hashlog` prints nothing; both programs print the same lines; 29,156,757 messages, 0 mismatches.
+- [x] Whole day over UDP with disjoint loss: the receiver's hash log is identical to Java's.
+- [x] Whole day with independent loss: the missing sequence numbers equal the prediction; the sticky flag is set; no claim of agreement after the first gap.
+- [x] Volume by tape compared with Cboe's published figures, difference explained.
 - [ ] `fuzz_itch` 4 hours in total, `fuzz_mold`, `fuzz_arbiter` and `fuzz_book` as TESTING section 7 says, all logged.
-- [ ] The results table in the README is filled by commands.
+  30 minutes each ([fuzz.json](../results/fuzz.json)). `fuzz_itch` found no new coverage after the first seconds, so the rest was cut first, as section 7 allows.
+- [x] The results table in the README is filled by commands.
 
 True at stop line 3: the first sentence of the README. Not true: embedded, firmware, latency, performance.
 
@@ -111,6 +117,13 @@ Never cut: byte vectors from the specification, the arbiter under seeded loss, t
 | Reading Nasdaq's and Cboe's general terms | needs a person | DATA 1 and 3 |
 | What a replacement does to queue priority on BX | the rulebook refused a script; needs a person with a browser | SPEC 7.4 |
 | A line-by-line reading of the specification by a person | to do | |
+| The first run of CI, on x86-64 and arm64 | nothing has been pushed yet | TESTING 2 |
+| `fuzz_itch` for 4 hours in total | 30 minutes were run; its coverage stopped growing within seconds | TESTING 7 |
+| The third-party book (O4) | after the release | TESTING 9 |
+| An open-loop or overloaded whole-day run | the runs are closed loop (window 64), so the queue never held more than 64 of its 1,024 batches and the kernel dropped nothing. The full queue was exercised with `--queue 1` on 50,000 synthetic messages. With `--queue 1 --pace window:1000` the kernel dropped 45,977 datagrams and the missing set was larger than the prediction, as it must be; this is kept in LOG.md | TESTING 10 |
+| The rules for rejects, `Q`, `B`, non-printable `C` and header-only types that the day does not hold | constructed inputs only: the recorded day has none | TESTING 5, 6 |
+| Mutants of the receiver, the sender and the Java book | not covered by `tools/mutants.py`; the end-to-end runs and the differential runs stand in | TESTING 8 |
+| Pinning (`--cpu-reader`, `--cpu-book`) and `--spin-us` | parsed, not measured; they serve timing runs | SPEC 15 |
 
 ## 10. Definition of done for the project
 

@@ -1,0 +1,8 @@
+commit 22476d23940b8e4d43a1e31061f2ee0812e3d44b, Linux aarch64, 2026-12-01
+linux-gcc: 100% tests passed, 0 tests failed out of 175
+linux-clang: 100% tests passed, 0 tests failed out of 175
+linux-release: 100% tests passed, 0 tests failed out of 175
+linux-asan: 100% tests passed, 0 tests failed out of 175
+linux-tsan: 100% tests passed, 0 tests failed out of 176
+linux-fuzz: built, no warning
+java: 89 tests passed, 0 failed

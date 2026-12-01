@@ -1,0 +1,50 @@
+{
+  "code": {
+    "commit": "22476d23940b8e4d43a1e31061f2ee0812e3d44b",
+    "tree": "clean",
+    "preset": "linux-release",
+    "compiler": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "flags": "CMAKE_BUILD_TYPE=Release\nCMAKE_CXX_FLAGS=\nCMAKE_CXX_FLAGS_DEBUG=-g\nCMAKE_CXX_FLAGS_RELEASE=-O3 -DNDEBUG\nIRR_SANITIZE="
+  },
+  "versions": {
+    "cmake": "cmake version 4.2.3",
+    "ninja": "1.13.2",
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "llvm": "unknown",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "uv": "unknown",
+    "python": "Python 3.14.4",
+    "docker": "unknown"
+  },
+  "machine": {
+    "processor": "unknown",
+    "cores": "10",
+    "memory": "8126672 kB",
+    "kernel": "Linux 6.12.76-linuxkit aarch64",
+    "system": "Ubuntu 26.04.1 LTS",
+    "container": "yes",
+    "power": "unknown",
+    "governor": "unknown",
+    "c_states": "unknown",
+    "turbo_disabled": "unknown",
+    "smt": "unknown"
+  },
+  "network": {
+    "interface": "unknown",
+    "driver": "unknown",
+    "coalescing": "unknown",
+    "eee": "unknown",
+    "speed": "unknown",
+    "duplex": "unknown",
+    "interrupt_affinity": "unknown",
+    "rmem_max": "212992",
+    "busy_poll": "unknown"
+  },
+  "run": {
+    "program": "irr_recv (2 threads, queue 1024), irr_send",
+    "sender": "irr_send, window:64",
+    "data_file": "unknown",
+    "data_sha256": "unknown"
+  }
+}
