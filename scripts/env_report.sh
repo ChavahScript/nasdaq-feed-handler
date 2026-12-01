@@ -48,7 +48,7 @@ version() { "$@" 2>&1 | head -1; }
 read_file() { cat "$1"; }
 given() { printf '%s' "$1"; }
 
-git_state() { if [ -z "$(git -C "$root" status --porcelain)" ]; then echo clean; else echo dirty; fi; }
+git_state() { if [ -z "$(git -C "$root" status --porcelain -- "$root" ":!results")" ]; then echo clean; else echo dirty; fi; }
 cache_value() { sed -n "s/^$1:[A-Z]*=//p" "$root/build/$preset/CMakeCache.txt"; }
 compiler() { local cxx; cxx=$(cache_value CMAKE_CXX_COMPILER); version "$cxx" --version; }
 flags() { for k in CMAKE_BUILD_TYPE CMAKE_CXX_FLAGS CMAKE_CXX_FLAGS_DEBUG CMAKE_CXX_FLAGS_RELEASE IRR_SANITIZE; do echo "$k=$(cache_value $k)"; done; }

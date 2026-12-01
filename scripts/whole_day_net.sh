@@ -93,7 +93,7 @@ for line in open(runs, encoding="utf-8"):
         "datagrams": [x["datagrams"] for x in lines], "queue": recv["queue"],
     })
 result = {"what": "one historical Nasdaq BX day (2019-12-30) from Nasdaq's public sample files, replayed with simulated loss between two Linux network namespaces; functional runs, nothing is timed",
-          "commit": git("rev-parse", "HEAD"), "tree": "dirty" if git("status", "--porcelain") else "clean",
+          "commit": git("rev-parse", "HEAD"), "tree": "dirty" if git("status", "--porcelain", "--", ":!results") else "clean",
           "host": platform.system(), "command": "scripts/whole_day_net.sh", "runs": rows}
 with open(out, "w", encoding="utf-8") as f:
     json.dump(result, f, indent=1)

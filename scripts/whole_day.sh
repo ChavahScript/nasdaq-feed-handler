@@ -72,7 +72,7 @@ cpp, java, count, tape, sha = lines("cpp.txt"), lines("java.txt"), lines("irr_co
 ok = all(s["exit_code"] == 0 for s in steps)
 result = {
     "what": "one historical Nasdaq BX day (2019-12-30) from Nasdaq's public sample files, offline",
-    "commit": git("rev-parse", "HEAD"), "tree": "dirty" if git("status", "--porcelain") else "clean",
+    "commit": git("rev-parse", "HEAD"), "tree": "dirty" if git("status", "--porcelain", "--", ":!results") else "clean",
     "machine": {"system": platform.system(), "arch": platform.machine(), "environment": "results/env-" + ("mac" if platform.system() == "Darwin" else "linux") + ".json"},
     "preset": preset, "data_sha256": lines("data_sha.txt")[0].split()[0],
     "everything_agreed": ok,
