@@ -37,7 +37,7 @@ Tasks: `message_length` and `parse` (SPEC 5); test vectors; fuzz target and seed
 - [ ] `fuzz_itch` ran 30 minutes locally and 60 seconds in CI; executions, coverage and findings are in LOG.md.
 - [ ] For the whole day, `irr_count` and `count_types.py` print the same counts by type, with 0 for every status other than `Ok` (or the difference is explained).
 
-True at stop line 1: a C++20 parser for a real exchange format, tested from hand-made byte vectors, fuzzed under two sanitizers in CI. Not true: order book, networking, threads.
+True at stop line 1: a C++20 parser for a real exchange format, tested from constructed byte vectors, fuzzed under two sanitizers in CI. Not true: order book, networking, threads.
 
 ## 4. M2: receiver and threads (stop line 2)
 

@@ -153,6 +153,6 @@ Below 8 GiB free, stop and clean before any run.
 - Keys, tokens, `.env` files. This project needs none.
 - `private/`.
 
-What may be published: code, checksums, counts, hashes K and V, aggregate statistics, latency histograms, our own hand-made vectors.
+What may be published: code, checksums, counts, hashes K and V, aggregate statistics, latency histograms, our own constructed vectors.
 
 Wording for the data, everywhere: "one historical Nasdaq BX day from Nasdaq's public sample files, replayed with simulated loss". Not "live", not "recorded packets", not "recorded at arrival times".

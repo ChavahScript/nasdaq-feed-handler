@@ -340,7 +340,7 @@ When the status is not `Ok`, `out` is unchanged. Nothing else is validated: no t
 
 ### 5.4 Golden byte vectors
 
-Made by hand for this project. None of these bytes come from the Nasdaq file. They are messages of the golden script G1 ([TESTING.md](TESTING.md), section 5) plus three more.
+Made for this project. None of these bytes come from the Nasdaq file. They are messages of the golden script G1 ([TESTING.md](TESTING.md), section 5) plus three more.
 
 One of them taken apart, T1.05 (`E`, 31 bytes):
 
@@ -392,7 +392,7 @@ For a 64-bit x, all shifts logical (zeros enter from the left):
 
 This is the output step of SplitMix64. Constants checked against [Vigna's public-domain text](https://prng.di.unimi.it/splitmix64.c). It is a bijection: two different inputs never give the same output.
 
-By hand, x = 0:
+Step by step, x = 0:
 
 | Step | Value |
 |---|---|
@@ -449,7 +449,7 @@ How each message changes H:
 | `U` | subtract the contribution of the original; add the contribution of the replacement (new reference, same locate and side, new shares and price) |
 | every other type, and every rejected message | none |
 
-Worked by hand, G1 message 7 (200 of 500 shares of order 1001 trade):
+Worked example, G1 message 7 (200 of 500 shares of order 1001 trade):
 
 | Quantity | Value |
 |---|---|

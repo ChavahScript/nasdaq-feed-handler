@@ -1,7 +1,7 @@
 # Private notes: never published
 /private/
 
-# Data and anything derived from its bytes (root only: tests/data/ holds hand-made vectors and is committed)
+# Data and anything derived from its bytes (root only: tests/data/ holds constructed vectors and is committed)
 /data/
 *.gz
 *.md5sum
@@ -74,7 +74,7 @@ __pycache__/
 .vscode/
 *.swp
 
-# Hand-made inputs are committed whatever their extension (*.bin above would hide them).
+# Constructed inputs are committed whatever their extension (*.bin above would hide them).
 # Never put a byte of the recorded day there.
 !/fuzz/seeds/**
 !/tests/data/**

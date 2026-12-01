@@ -11,7 +11,7 @@ Tests are written from this file and SPEC.md **only**, before the code is seen o
 | `tests/` | GoogleTest v1.18.0 (needs C++17 or later; fetched by CMake with a pinned SHA-256) | parser, decoder, arbiter, queue, book, and the C replay core through `extern "C"` |
 | `java/test/` | JUnit 5, console launcher 1.14.5 | Java book |
 | `fuzz/` | libFuzzer, Clang only (Homebrew LLVM on the Mac, Ubuntu clang elsewhere; Apple clang cannot link it) | `fuzz_itch`, `fuzz_mold`, `fuzz_arbiter`, `fuzz_book` |
-| `tests/data/` | hand-made vectors from this file | never a byte from the Nasdaq file |
+| `tests/data/` | constructed vectors from this file | never a byte from the Nasdaq file |
 | `scripts/e2e_netns.sh` | Linux, sudo | real multicast between two network namespaces |
 
 Module switch: CMake adds a test target only when the module's header exists. Tests may therefore be in the tree before the module: CI stays green without it and turns red as soon as a half-finished module is committed. A module is merged into `main` only when its tests are green, without squashing.
@@ -148,7 +148,7 @@ The table was checked against two throwaway models outside this folder, written 
 
 ## 5. Golden script G1
 
-Twenty-two hand-made messages. It contains every book-affecting type, a non-book type, high bits, and one message for each book-level reject reason. No byte comes from the Nasdaq file. Stored as `tests/data/g1.hex` (one message per line).
+Twenty-two constructed messages. It contains every book-affecting type, a non-book type, high bits, and one message for each book-level reject reason. No byte comes from the Nasdaq file. Stored as `tests/data/g1.hex` (one message per line).
 
 ### 5.1 Bytes
 
