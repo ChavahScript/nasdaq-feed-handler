@@ -24,6 +24,7 @@ constexpr std::size_t receive_buffer_size = 2048;
 constexpr int socket_buffer_size = 8 * 1024 * 1024;
 constexpr int poll_timeout_ms = 10;  // the receiver tick
 constexpr int datagrams_per_turn = 64;
+constexpr int datagrams_after_end = 4096;
 
 std::uint64_t now_ns() noexcept {
   return static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
@@ -268,19 +269,24 @@ class Reader {
         return;
       }
       for (unsigned line = 0; line < polled.size(); ++line) {
-        if (polled[line].revents != 0 && !drain_line(line)) {
+        if (polled[line].revents != 0 && !drain_line(line, datagrams_per_turn)) {
           return;
         }
       }
       sink_.recv_ns = now_ns();
       arbiter_.on_tick(sink_.recv_ns);
     }
+    // One line may reach the end while the other still holds datagrams sent before it. They cannot
+    // change the result any more, but they belong in the counters.
+    for (unsigned line = 0; arbiter_.ended() && line < fds_.size(); ++line) {
+      drain_line(line, datagrams_after_end);
+    }
   }
 
  private:
-  // At most datagrams_per_turn, so that one line cannot starve the other. False on a socket error.
-  bool drain_line(unsigned line) {
-    for (int i = 0; i < datagrams_per_turn && !arbiter_.ended(); ++i) {
+  // At most `limit`, so that one line cannot starve the other. False on a socket error.
+  bool drain_line(unsigned line, int limit) {
+    for (int i = 0; i < limit; ++i) {
       iovec vector{buffer_.data(), buffer_.size()};
       alignas(cmsghdr) std::array<std::byte, CMSG_SPACE(sizeof(std::uint32_t))> control{};
       msghdr header{};
