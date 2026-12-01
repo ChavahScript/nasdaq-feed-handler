@@ -66,7 +66,8 @@ first_difference() {
 }
 run_test() { # program, test: 0 passed, 1 failed, 2 the test does not exist
   local code=0
-  "$build/tests/$1" --gtest_filter="$2" >"$copy/test.log" 2>&1 || code=$?
+  # A bug may also make the test hang: 120 seconds, then it counts as failed.
+  perl -e 'alarm 120; exec @ARGV' "$build/tests/$1" --gtest_filter="$2" >"$copy/test.log" 2>&1 || code=$?
   grep -q '1 test from 1 test suite' "$copy/test.log" || return 2
   [ "$code" -eq 0 ]
 }
