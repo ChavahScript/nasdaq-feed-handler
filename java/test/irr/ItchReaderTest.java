@@ -44,6 +44,11 @@ final class ItchReaderTest {
     public int read(byte[] b, int off, int len) throws IOException {
       return super.read(b, off, Math.min(len, 1));
     }
+
+    @Override
+    public int available() {
+      return 0;  // or a buffer in front of this stream would keep asking until it has everything
+    }
   }
 
   @Test
