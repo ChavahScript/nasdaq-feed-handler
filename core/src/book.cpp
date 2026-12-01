@@ -1,6 +1,5 @@
 #include "irr/book.hpp"
 
-#include <functional>
 #include <iterator>
 #include <variant>
 
@@ -9,8 +8,8 @@ namespace {
 
 // Half open, as SPEC 7.6: the opening instant counts, the closing one does not.
 constexpr std::uint64_t kNanosPerSecond = 1'000'000'000;
-constexpr std::uint64_t kMarketOpen = (9 * 3600 + 30 * 60) * kNanosPerSecond;
-constexpr std::uint64_t kMarketClose = 16 * 3600 * kNanosPerSecond;
+constexpr std::uint64_t kMarketOpen = 34'200 * kNanosPerSecond;   // 09:30:00
+constexpr std::uint64_t kMarketClose = 57'600 * kNanosPerSecond;  // 16:00:00
 
 Reject to_reject(itch::ParseStatus status) noexcept {
   switch (status) {
@@ -47,8 +46,7 @@ std::uint64_t level_contribution(std::uint16_t locate, itch::Side side, std::uin
 }
 
 std::size_t Book::SideKeyHash::operator()(const SideKey& key) const noexcept {
-  const std::uint32_t packed = (std::uint32_t{key.locate} << 8) | static_cast<std::uint32_t>(key.side);
-  return std::hash<std::uint32_t>{}(packed);
+  return (std::size_t{key.locate} << 8) | static_cast<std::size_t>(key.side);
 }
 
 // The chain moves after every message of any type, accepted or not (SPEC 6.4).
@@ -91,32 +89,16 @@ Reject Book::apply_event(const itch::AddOrder& add) {
 }
 
 Reject Book::apply_event(const itch::OrderExecuted& executed) {
-  const auto found = orders_.find(executed.ref);
-  const Reject result = check_reduction(found, executed.h.locate, executed.shares);
-  if (result == Reject::None) {
-    count_execution(found->second);
-    reduce(found, executed.shares);
-  }
-  return result;
+  return reduce(executed.ref, executed.h.locate, executed.shares, true);
 }
 
-// The printed price differs from the displayed one; the order keeps its own (SPEC 4.6).
+// The printed price is not the displayed one, so it says nothing about the queue (SPEC 4.6, 7.6).
 Reject Book::apply_event(const itch::OrderExecutedWithPrice& executed) {
-  const auto found = orders_.find(executed.ref);
-  const Reject result = check_reduction(found, executed.h.locate, executed.shares);
-  if (result == Reject::None) {
-    reduce(found, executed.shares);
-  }
-  return result;
+  return reduce(executed.ref, executed.h.locate, executed.shares, false);
 }
 
 Reject Book::apply_event(const itch::OrderCancel& cancel) {
-  const auto found = orders_.find(cancel.ref);
-  const Reject result = check_reduction(found, cancel.h.locate, cancel.shares);
-  if (result == Reject::None) {
-    reduce(found, cancel.shares);
-  }
-  return result;
+  return reduce(cancel.ref, cancel.h.locate, cancel.shares, false);
 }
 
 Reject Book::apply_event(const itch::OrderDelete& erased) {
@@ -157,33 +139,34 @@ Reject Book::apply_event(const Event&) {
   return Reject::None;
 }
 
-Reject Book::check_reduction(Orders::const_iterator found, std::uint16_t locate,
-                             std::uint32_t shares) const {
+Reject Book::reduce(std::uint64_t ref, std::uint16_t locate, std::uint32_t shares,
+                    bool ask_referee) {
   if (shares == 0) {
     return Reject::ZeroShares;
   }
+  const auto found = orders_.find(ref);
   if (found == orders_.end()) {
     return Reject::UnknownRef;
   }
-  if (found->second.locate != locate) {
+  Order& order = found->second;
+  if (order.locate != locate) {
     return Reject::LocateMismatch;
   }
-  if (shares > found->second.shares) {
+  if (shares > order.shares) {
     return Reject::OverReduce;
   }
-  return Reject::None;
-}
-
-void Book::reduce(Orders::iterator found, std::uint32_t shares) {
-  Order& order = found->second;
+  if (ask_referee) {
+    count_execution(order);
+  }
   if (shares == order.shares) {
     remove(found);
-    return;
+    return Reject::None;
   }
-  state_hash_ -= order_contribution(found->first, order.price, order.shares, order.locate, order.side);
+  state_hash_ -= contribution(ref, order);
   order.shares -= shares;
-  state_hash_ += order_contribution(found->first, order.price, order.shares, order.locate, order.side);
+  state_hash_ += contribution(ref, order);
   level_of(order).shares -= shares;
+  return Reject::None;
 }
 
 void Book::insert(std::uint64_t ref, std::uint16_t locate, itch::Side side, std::uint32_t price,
@@ -191,18 +174,15 @@ void Book::insert(std::uint64_t ref, std::uint16_t locate, itch::Side side, std:
   Level& level = sides_[SideKey{locate, side}][price];
   level.shares += shares;
   level.queue.push_back(ref);
-  const Order order{.locate = locate,
-                    .side = side,
-                    .price = price,
-                    .shares = shares,
+  const Order order{.locate = locate, .side = side, .price = price, .shares = shares,
                     .place = std::prev(level.queue.end())};
   orders_.emplace(ref, order);
-  state_hash_ += order_contribution(ref, price, shares, locate, side);
+  state_hash_ += contribution(ref, order);
 }
 
 void Book::remove(Orders::iterator found) {
   const Order& order = found->second;
-  state_hash_ -= order_contribution(found->first, order.price, order.shares, order.locate, order.side);
+  state_hash_ -= contribution(found->first, order);
   Levels& levels = sides_.find(SideKey{order.locate, order.side})->second;
   const auto level = levels.find(order.price);
   level->second.shares -= order.shares;
@@ -211,6 +191,10 @@ void Book::remove(Orders::iterator found) {
     levels.erase(level);
   }
   orders_.erase(found);
+}
+
+std::uint64_t Book::contribution(std::uint64_t ref, const Order& order) noexcept {
+  return order_contribution(ref, order.price, order.shares, order.locate, order.side);
 }
 
 Book::Level& Book::level_of(const Order& order) {
@@ -272,7 +256,7 @@ std::uint64_t Book::level_hash() const {
 std::uint64_t Book::state_hash_from_scratch() const {
   std::uint64_t sum = 0;
   for (const auto& [ref, order] : orders_) {
-    sum += order_contribution(ref, order.price, order.shares, order.locate, order.side);
+    sum += contribution(ref, order);
   }
   return sum;
 }

@@ -99,12 +99,11 @@ class Book {
   template <class Event>
   Reject apply_event(const Event&);  // every type that does not change the book
 
-  Reject check_reduction(Orders::const_iterator found, std::uint16_t locate,
-                         std::uint32_t shares) const;
-  void reduce(Orders::iterator found, std::uint32_t shares);
+  Reject reduce(std::uint64_t ref, std::uint16_t locate, std::uint32_t shares, bool ask_referee);
   void insert(std::uint64_t ref, std::uint16_t locate, itch::Side side, std::uint32_t price,
               std::uint32_t shares);
   void remove(Orders::iterator found);
+  static std::uint64_t contribution(std::uint64_t ref, const Order& order) noexcept;
   Level& level_of(const Order& order);
   const Levels* find_side(std::uint16_t locate, itch::Side side) const;
   void count_execution(const Order& order);
