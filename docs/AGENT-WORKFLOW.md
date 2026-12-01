@@ -4,7 +4,7 @@ This repository is built by AI coding agents (Claude Code sessions) under writte
 
 The problem this workflow addresses: an agent can produce code, tests and a convincing report that are all wrong in the same way. So no session is asked to confirm its own work, and every claim has to rest on a command that anybody can run.
 
-**State on Dec 1, 2026.** The specification, the code up to stop line 3, the tests, and every local check of [PLAN.md](PLAN.md) have been run, on one Mac and in a Linux container on it. CI has not run yet, because nothing has been pushed, and no person has read the code or the specification line by line. Each part below says what happened and what did not.
+**State on Dec 1, 2026.** The specification, the code up to stop line 3 and the tests exist, and every local check of [PLAN.md](PLAN.md) has been run, on one Mac and in a Linux container on it, except that `fuzz_itch` ran 30 minutes and not 4 hours. CI has not run yet, because nothing has been pushed, and no person has read the code or the specification line by line. Each part below says what happened and what did not.
 
 ## 1. Roles
 
