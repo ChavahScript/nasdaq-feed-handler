@@ -77,22 +77,22 @@ Words used with one meaning:
 | V | level hash, computed at checkpoints (section 6.5) |
 | F | stream hash over message bytes (section 6.6) |
 
-Module map and line budgets. A line counts if it is not blank and not only a comment (`tools/loc.py`). Budgets are size guides, plus or minus 25 percent. More is not better.
+Module map and line budgets. A line counts if it is not blank and not only a comment (`tools/loc.py`). The guides were written before the code, plus or minus 25 percent; more is not better. The last column is what `tools/loc.py` counted on Dec 1, 2026. Five modules are above their guide and were not cut to fit: checked sockets, the report and the error paths in the receiver; the interface, the checks of 7.5 and the referee counters in the book; explicit reading of unsigned fields in Java; the bounds the programs rely on in the replay core.
 
-| Module | Path | Lines | Milestone |
-|---|---|---|---|
-| ITCH parser | `core/include/irr/itch.hpp`, `core/src/itch.cpp` | 260 | M1 |
-| MoldUDP64 decoder | `core/include/irr/mold.hpp`, `core/src/mold.cpp` | 90 | M2 |
-| Arbiter | `core/include/irr/arbiter.hpp`, `core/src/arbiter.cpp` | 190 | M2 |
-| Bounded queue | `core/include/irr/queue.hpp` | 80 | M2 |
-| Receiver | `core/include/irr/receiver.hpp`, `core/src/receiver.cpp` | 180 | M2 |
-| Slow book and hashes | `core/include/irr/book.hpp`, `core/src/book.cpp` | 200 | M3 |
-| Java book | `java/src/irr/*.java` | 300 | M3 |
-| Replay core, part 1 | `replay/irr_replay.h`, `replay/packet.c`, `replay/faults.c` | 125 | M2 |
-| Replay core, part 2 | `replay/schedule.c`, `replay/reply.c` | 75 | M3 |
-| Board tasks | `board/src/*.c` | 150 | M4, designed, not built |
-| **Total of what is built** | | **1,000 C++, 300 Java, 200 C** | |
-| Programs, tools, scripts, CI, tests | `apps/`, `tools/`, `scripts/`, `tests/`, `fuzz/`, `java/test/`, `docker/`, `.github/` | not counted | M0 to M3 |
+| Module | Path | Guide | Milestone | Built |
+|---|---|---|---|---|
+| ITCH parser | `core/include/irr/itch.hpp`, `core/src/itch.cpp` | 260 | M1 | 263 |
+| MoldUDP64 decoder | `core/include/irr/mold.hpp`, `core/src/mold.cpp` | 90 | M2 | 77 |
+| Arbiter | `core/include/irr/arbiter.hpp`, `core/src/arbiter.cpp` | 190 | M2 | 196 |
+| Bounded queue | `core/include/irr/queue.hpp` | 80 | M2 | 73 |
+| Receiver | `core/include/irr/receiver.hpp`, `core/src/receiver.cpp` | 180 | M2 | 443 |
+| Slow book and hashes | `core/include/irr/book.hpp`, `core/src/book.cpp` | 200 | M3 | 367 |
+| Java book | `java/src/irr/*.java` | 300 | M3 | 464 |
+| Replay core, part 1 | `replay/irr_replay.h`, `replay/packet.c`, `replay/faults.c` | 125 | M2 | 180 |
+| Replay core, part 2 | `replay/schedule.c`, `replay/reply.c` | 75 | M3 | 95 |
+| Board tasks | `board/src/*.c` | 150 | M4, designed, not built | |
+| **Total of what is built** | | **1,000 C++, 300 Java, 200 C** | | **1,419 C++, 464 Java, 275 C** |
+| Programs, tools, scripts, CI, tests | `apps/`, `tools/`, `scripts/`, `tests/`, `fuzz/`, `java/test/`, `docker/`, `.github/` | not counted | M0 to M3 | |
 
 ## 2. System overview
 
@@ -143,7 +143,7 @@ Reader rules, the same in C++ (`apps/`) and Java:
 | End of input exactly between records | stop, report `end=eof` |
 | End of input inside a length or a message | stop, report `end=truncated` (exit code 4) |
 
-What was confirmed about the actual file, and how, is in [DATA.md](DATA.md). In short: it starts with a 12-byte System Event `O`, every length in the first 196,034 messages matches the table in 4.3, and the gzip trailer gives 862,946,629 uncompressed bytes. `CHECK:` whether it ends with the empty message (needs the whole file).
+What was confirmed about the actual file, and how, is in [DATA.md](DATA.md). In short: it starts with a 12-byte System Event `O`, every length in the first 196,034 messages matches the table in 4.3, and the gzip trailer gives 862,946,629 uncompressed bytes. The whole file (Dec 1, 2026): 29,156,757 messages, `end=eof`. It does **not** end with the empty message, so by the document's own rule it is incomplete; its last message is nevertheless System Event `C` (end of messages), and all six system events are there in order.
 
 ## 4. ITCH 5.0 messages
 
@@ -583,12 +583,12 @@ All checks happen before any change. A rejected message leaves the book, H and V
 | `U` | shares = 0: `ZeroShares`; original not live: `UnknownRef`; `LocateMismatch`; new reference live (the original counts as live): `DupRef` | remove the original; insert the replacement at the back of its level |
 | all others | none | nothing changes |
 
-For real BX data every reject count should be 0. On the first 196,034 messages of the file a scratch check found no unknown reference, no over-reduction, no duplicate reference, no locate mismatch and no zero-share order. The whole day is `[X]`.
+For real BX data every reject count should be 0. Over the whole day (29,156,757 messages, `scripts/whole_day.sh`) both books count 0 for every reason. So the day says nothing about the order of the checks: only the constructed flows test it.
 
 ### 7.4 Levels
 
 - A level exists exactly while it has at least one order.
-- A reduction keeps the order's place in the queue. A replacement goes to the back, even at the same price. (Default. A BX filing of November 2018 says that resting orders "will be executed in price/display/time priority pursuant to Rule 4757": [SR-BX-2018-058](https://www.federalregister.gov/documents/full_text/text/2018/12/04/2018-26273.txt), footnote 12. The feed holds displayed orders only, so among them that is price, then time. `CHECK:` that a replacement always loses its place, in BX Equity 4 of the [BX rulebook](https://listingcenter.nasdaq.com/rulebook/bx/rules/BX%20Equity%204), which answered 403 to a script; read it in a browser. The check in 7.6 tests it.)
+- A reduction keeps the order's place in the queue. A replacement goes to the back, even at the same price. (Default. A BX filing of November 2018 says that resting orders "will be executed in price/display/time priority pursuant to Rule 4757": [SR-BX-2018-058](https://www.federalregister.gov/documents/full_text/text/2018/12/04/2018-26273.txt), footnote 12. The feed holds displayed orders only, so among them that is price, then time. `CHECK:` that a replacement always loses its place, in BX Equity 4 of the [BX rulebook](https://listingcenter.nasdaq.com/rulebook/bx/rules/BX%20Equity%204), which answered 403 to a script; read it in a browser. The check in 7.6 tests it: with this rule 578,839 of 578,839 executions hit the front of their queue, and with the other rule, that a replacement at the same price keeps its place, 578,836 do (`scripts/referee_controls.sh`, R2). Only 2,709 of 1,741,672 replacements keep the price, and only 3 executions tell the two rules apart, so this is weak evidence for a rule that all the available evidence supports.)
 - Best bid is the highest bid price, best ask the lowest ask price, per locate.
 
 ### 7.5 Invariants (`check_invariants()` after every message in unit tests, every 100,000 in long runs)
@@ -605,12 +605,12 @@ The exchange's own matching leaves traces that this project did not produce. The
 
 | Counter | When | Expectation |
 |---|---|---|
-| `exec_total` | each accepted `E` | |
-| `exec_best_price` | the executed order's price is the best on its side for that locate, just before applying | near all; `[X]` |
-| `exec_front` | and the order is first in that level's queue | near all; `[X]` |
-| `crossed` | after an accepted `A`, `F` or `U` with 09:30:00 <= time < 16:00:00, best bid >= best ask for that locate | near zero; `[X]` |
+| `exec_total` | each accepted `E` | 578,839 on the recorded day |
+| `exec_best_price` | the executed order's price is the best on its side for that locate, just before applying | near all; 578,839 |
+| `exec_front` | and the order is first in that level's queue | near all; 578,839 |
+| `crossed` | after an accepted `A`, `F` or `U` with 09:30:00 <= time < 16:00:00, best bid >= best ask for that locate | near zero; 0 |
 
-A wrong side, price, offset or queue rule makes these collapse. Explain every class of exception you find; do not tune the rule to reach 100 percent.
+A wrong side, price, offset or queue rule makes these collapse. Explain every class of exception you find; do not tune the rule to reach 100 percent. On the recorded day there is no exception. That the counters can move is shown with planted bugs (TESTING 8, R1 to R4 and P7).
 
 ### 7.7 Output
 
@@ -1385,10 +1385,10 @@ Status: designed, not built. It may start only after stop line 3. Paths: `core/i
 
 | # | Question | Default |
 |---|---|---|
-| 1 | Does the file end with the empty record? | accept both; print which |
-| 2 | Do timestamps ever go backwards? | count; a negative gap is zero in the schedule. None in the first 196,034 messages |
-| 3 | Unknown message type in the file? | count, continue, H unchanged; the expected count is 0 |
-| 4 | Zero-share add in real data? | rejected in both books; if one appears, stop and revisit 7.3 in both |
+| 1 | Does the file end with the empty record? | accept both; print which. Answer: no, `end=eof` |
+| 2 | Do timestamps ever go backwards? | count; a negative gap is zero in the schedule. Answer: 0 in the whole day (`make_replay.py` prints `backwards`) |
+| 3 | Unknown message type in the file? | count, continue, H unchanged; the expected count is 0. Answer: 0 |
+| 4 | Zero-share add in real data? | rejected in both books; if one appears, stop and revisit 7.3 in both. Answer: none |
 | 5 | Should H include queue position? | no; section 7.6 checks it with the exchange as referee |
 | 6 | Sum or xor for H? | sum |
 | 7 | Full queue: block or drop? | block the reader; the kernel buffer is where loss happens, and it is counted |

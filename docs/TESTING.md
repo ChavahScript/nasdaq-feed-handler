@@ -386,13 +386,13 @@ O3 in detail (`tools/tape_volume.py`, reads fields only, keeps no book):
 | | Tape A | Tape B | Tape C | Total |
 |---|---|---|---|---|
 | Shares, Cboe | 35,311,644 | 20,353,274 | 18,855,694 | 74,520,612 |
-| Shares, this file | [X] | [X] | [X] | [X] |
+| Shares, this file | 35,311,644 | 20,353,274 | 18,855,694 | 74,520,612 |
 | Trades, Cboe | 337,985 | 144,234 | 233,678 | 715,897 |
-| Trades, this file | [X] | [X] | [X] | [X] |
+| Trades, this file | 337,985 | 144,234 | 233,678 | 715,897 |
 | Dollars, Cboe | 1,125,624,290.2335 | 1,014,224,829.0690 | 1,041,684,676.5978 | 3,181,533,795.9003 |
-| Dollars, this file | [X] | [X] | [X] | [X] |
+| Dollars, this file | 1,125,624,290.2335 | 1,014,224,829.0690 | 1,041,684,676.5978 | 3,181,533,795.9003 |
 
-Expected: equal, or a difference with a named cause. Equality was not tested when this was written (it needs the whole file).
+Expected: equal, or a difference with a named cause. Result (Dec 1, 2026, `gzip -dc data/20191230.BX_ITCH_50.gz | tools/tape_volume.py`, in [results/day-offline.json](../results/day-offline.json)): equal in all twelve figures. 13 executions of test issues are left out; the day holds no `Q`, no `B` and no non-printable `C`, so those three rules were not exercised by it. The published figures were read again from Cboe's file on the same day (659,899 bytes, the SHA-256 of DATA 3).
 
 The source of O4 is not opened before both books are public.
 

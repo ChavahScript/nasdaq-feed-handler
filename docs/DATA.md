@@ -33,7 +33,7 @@ What was checked in the file itself: only the first 2 MB (2,097,152 compressed b
 | Highest locate | 8,906 |
 | Average size with the 2-byte length | 29.1 bytes (29.6 in a larger sample of an earlier note) |
 
-Estimate from the uncompressed size: about 29 million messages. The real count is `[X]`.
+The whole day (Dec 1, 2026, `scripts/whole_day.sh`): 29,156,757 messages, 862,946,629 bytes. Types: `A` 12,210,139, `D` 11,821,540, `N` 2,241,182, `U` 1,741,672, `E` 578,839, `X` 348,198, `P` 134,385, `F` 45,058, `Y` 9,013, `H` 8,961, `R` 8,906, `L` 6,171, `C` 2,686, `S` 6, `V` 1; none of `W` `K` `J` `h` `Q` `B` `I` `O`; none unknown, none of a wrong length. Timestamps never go backwards. System events: `O` 03:06:32.493022567, `S` 07:00:00.000100578, `Q` 09:30:00.000140209, `M` 16:00:00.000061366, `E` 19:00:00.000006616, `C` 19:05:00.000009235 (the last message). There is no empty record at the end. 2,709 of the 1,741,672 replacements keep the price (scratch script).
 
 Fallbacks, only if this file disappears: other BX days in the same listing (2018-12-28 to 2020-01-30), or a PSX day from `/ITCH/Nasdaq%20PSX%20ITCH/` (the same date there is `20191230.PSX_ITCH_50.gz`, 531,176,933 bytes). A change of day or venue changes the volume figures in [TESTING.md](TESTING.md) section 9 and must be logged. Do not use the main Nasdaq days: the largest in that listing is 17,894,268,560 bytes compressed.
 
@@ -116,29 +116,31 @@ Every third-party licence text used by a published binary or image is listed in 
 
 | What | Value | Date | Command |
 |---|---|---|---|
-| SHA-256 of the data file | [X] | | `shasum -a 256 data/20191230.BX_ITCH_50.gz` |
-| MD5 of the data file | [X] | | `md5 data/20191230.BX_ITCH_50.gz` |
-| gzip test | [X] | | `gzip -t` |
-| Uncompressed bytes (expected 862946629) | [X] | | the `wc -c` line of section 1 |
-| Ends with the empty record? | [X] | | `irr_count` prints `end=` |
-| Messages | [X] | | `irr_count` |
-| Versions: cmake, ninja, clang, llvm, gcc, java, uv, docker | [X] | | `scripts/env_report.sh` |
+| SHA-256 of the data file | `b7a56dafeaa8300308e24828b21f5595909b0fff3b5182b5c2f160917f76302f` | 2026-12-01 | `shasum -a 256 data/20191230.BX_ITCH_50.gz` |
+| MD5 of the data file | `343ce64e5c0eb20c270ed65ad91bdbe5` | 2026-12-01 | `tools/fetch_data.py --check-only` |
+| gzip test | ok, CRC-32 `d22430a2` | 2026-12-01 | `tools/fetch_data.py --check-only` |
+| Uncompressed bytes (expected 862946629) | 862946629 | 2026-12-01 | `tools/fetch_data.py --check-only` |
+| Ends with the empty record? | no, `end=eof` | 2026-12-01 | `irr_count` prints `end=` |
+| Messages | 29,156,757 | 2026-12-01 | `irr_count` |
+| Versions on the Mac: cmake, ninja, clang, llvm, java, uv, docker | 4.5.1, 1.13.2, Apple 21.0.0, Homebrew 23.1.5, OpenJDK 21.0.8, 0.13.8, 29.4.0 | 2026-12-01 | `scripts/env_report.sh` |
+| Versions in the Linux image: Ubuntu, kernel, gcc, clang, cmake, ninja, java, python | 26.04.1, 6.12.76-linuxkit (arm64), 15.2.0, 21.1.8, 4.2.3, 1.13.2, 21.0.13.1, 3.14.4 | 2026-12-01 | `scripts/linux.sh --versions` |
 | Linux machine for timing (optional): processor, kernel, network driver | [X] | | `scripts/env_report.sh` |
-| GoogleTest archive SHA-256 | [X] | | `shasum -a 256` of the fetched archive |
+| GoogleTest archive SHA-256 | `63b9c77751a5b8f492486005f67533fdc58682b67476fcb91650be5958d5195a` (1,126,308 bytes) | 2026-12-01 | `shasum -a 256` of the fetched archive; CMake checks it on every fetch |
+| Cboe's 2019 file | 659,899 bytes, `a4f2495c952fff817f5d6d8b8b28ee940e38a889edf8dcf92646cc05fec960c4` | 2026-12-01 | `shasum -a 256 data/market_history_2019.csv` |
 
 ## 7. Storage budget
 
-Estimates, checked against nothing yet.
+Estimates, with what was measured on Dec 1, 2026 in the size column.
 
 | Item | Size | Keep? |
 |---|---|---|
 | Data file, compressed | 0.39 GB | keep |
 | Data file, uncompressed | 0.86 GB | never written; always streamed with `gzip -dc` |
-| Two hash logs | about 0.23 GB each | delete after `cmp` and SHA-256 |
-| Replay stream | about 1 GB for the whole day | never written; piped. Excerpts: under 50 MB, git-ignored |
+| Two hash logs | 233,254,056 bytes each | delete after `cmp` and SHA-256 (`scripts/whole_day.sh` does) |
+| Replay stream | 1,107,058,789 bytes for the whole day | written to `data/day.rpl` (git-ignored) while `scripts/whole_day_net.sh` runs, because the sender, the prediction and the check each read it; deleted afterwards |
 | Homebrew cmake and ninja | about 0.2 GB (`CHECK:`) | keep |
 | Arm toolchain (M4) | about 2 GB (`CHECK:`) | only if the board is built |
-| Docker image | about 1.5 GB (`CHECK:`) | rebuildable |
+| Docker image | 1.86 GB | rebuildable |
 | Build trees and fuzz corpus | about 1 GB | rebuildable |
 | **Peak** | **about 5 GB without the Arm toolchain, 7 GB with it** | |
 
