@@ -328,7 +328,7 @@ Checks run in this order and the first that fails decides the status:
 4. `A` or `F` whose side byte is not `B` or `S`, or `C` whose printable byte is not `Y` or `N`: `BadField`.
 5. Otherwise `Ok`, and `out` holds the event.
 
-When the status is not `Ok`, `out` is unchanged. Nothing else is validated: no timestamp range, no price range, no symbol check. The reason is that both books must agree on rejects, so the list of parse rejects is kept short.
+When the status is not `Ok`, `out` is unchanged. The `mpid` of an `A` message is four zero bytes. Nothing else is validated: no timestamp range, no price range, no symbol check. The reason is that both books must agree on rejects, so the list of parse rejects is kept short.
 
 ### 5.3 Invariants
 
@@ -614,7 +614,7 @@ A wrong side, price, offset or queue rule makes these collapse. Explain every cl
 
 ### 7.7 Output
 
-`irr_book` and the Java program print the same lines, so that `diff` can compare them. Reasons and types are in fixed order; types with a zero count are left out; types are sorted by byte value. `types` counts every message of a known type, accepted or not; unknown types are counted only in `unknown_types`, empty messages only in `empty`. If `--limit` stops the reading, the first line is `end=limit`.
+`irr_book` and the Java program print the same lines, so that `diff` can compare them. Reasons and types are in fixed order; types with a zero count are left out; types are sorted by byte value. `types` counts every message of a known type, accepted or not; unknown types are counted only in `unknown_types`, empty messages only in `empty`. If `--limit` stops the reading, the `end=` line is `end=limit`; the program stops after N messages without looking further, so an input of exactly N messages also ends with `end=limit`, and `--limit 0` reads nothing. Checkpoint lines are printed when they happen, before the `end=` line. With a byte after the end record the line is `end=marker`, the other lines follow, the error goes to standard error and the exit code is 3.
 
 ```text
 end=eof
@@ -783,7 +783,7 @@ class Arbiter {
 - `session`: unset until the first packet.
 - `pending`: packets that start beyond `next`, copied, keyed by their first sequence number, at most `max_pending`.
 - `since`: when the current gap was noticed, or unset.
-- `line_next[2]`: the highest "next expected" seen on each line (first sequence + count for data; the sequence field for heartbeat and end of session).
+- `line_next[2]`: the highest "next expected" seen on each line (first sequence + count for data; the sequence field for heartbeat and end of session). Both start at `start_seq`, so an end number below the first message to deliver is a conflict (R4); with 0 it would be accepted as the first evidence and `on_end` would never come.
 - `eos`: the end sequence number, once an end-of-session packet has been accepted (R4). From then on nothing may lie beyond it (R2).
 - `gaps`: the ranges declared missing, for counting late packets.
 
@@ -894,7 +894,7 @@ ReceiverReport run_receiver(const ReceiverConfig&, Consumer&, std::stop_token); 
 
 ### 12.2 Reader loop, in words
 
-Wait on both sockets with `poll` and a 10 ms timeout. For each ready socket, receive until it would block, with a cap of 64 datagrams per socket per turn so that one line cannot starve the other. Take one monotonic time stamp right after each receive returns. Decode; on failure count by status and go on. Hand the packet and time to the arbiter. After each turn, tick the arbiter. The arbiter's sink copies each run into a `Batch` and pushes it.
+Wait on both sockets with `poll` and a 10 ms timeout. For each ready socket, receive until it would block, with a cap of 64 datagrams per socket per turn so that one line cannot starve the other. Take one monotonic time stamp right after each receive returns. Decode; on failure count by status and go on. Hand the packet and time to the arbiter. After each turn, tick the arbiter; what a tick makes deliverable carries the time of the tick, because there is no receive call. The arbiter's sink copies each run into a `Batch` and pushes it.
 
 `Batch`: kind (run, gap, end), first sequence number, count, receive time of the packet that made the run deliverable, byte length, and a fixed array of 1,472 bytes. No allocation per packet.
 
@@ -905,6 +905,7 @@ Pops batches. For a run, walks the blocks, gives each message to the consumer (s
 ### 12.4 Starting and stopping
 
 - Threads are `std::jthread` with a `std::stop_token`. No signal handler is installed, because `request_stop()` may not be called from one (it is not async-signal-safe). `apps/irr_recv.cpp` blocks SIGINT and SIGTERM before any thread starts; one small thread there waits for them with [sigtimedwait](https://man7.org/linux/man-pages/man2/sigtimedwait.2.html) in steps of 100 ms and then calls `request_stop()` on the source whose token `run_receiver` was given.
+- After the arbiter has ended, the reader receives once what is still in both sockets, at most 4,096 datagrams a line, for the counters only: one line can reach the end while the other still holds datagrams sent before it.
 - The reader leaves its loop in three cases: the arbiter has ended (after the end batch is pushed), a stop was requested, or a socket failed for good. In all three it then closes the queue; the book thread drains and exits; counters are printed by the main thread after both have joined.
 - No detached threads. No thread is started before its sockets are ready. The program exits within 1 second of SIGINT.
 
@@ -924,7 +925,7 @@ struct Consumer {
 
 ### 12.6 Counters printed at the end
 
-Per line: datagrams, bytes, each decode failure, oversize, kernel drops. Arbiter: every counter named in section 10. Queue: full waits, high water. Consumer: messages, rejects, hash. Replies: sent, send errors. The core returns them in `ReceiverReport`; `apps/irr_recv.cpp` prints them as one JSON object on standard output.
+Per line: datagrams, bytes, each decode failure, oversize, kernel drops. Arbiter: every counter named in section 10. Queue: full waits, high water. Consumer: messages, rejects, hash. Replies: sent, send errors. The core returns them in `ReceiverReport`, with the declared gaps as ranges, the next sequence number, whether the session ended, and the size of each socket buffer; `apps/irr_recv.cpp` prints them as one JSON object on standard output (`missing_ranges` is a list of `[first, last]`). The kernel attaches its drop count only to datagrams that follow a drop, so drops after the last datagram of a line are not seen.
 
 ### 12.7 Errors
 
@@ -948,7 +949,7 @@ One per delivered run, 40 bytes, sent from the book thread after the last messag
 | 8 | 8 | sequence number of the last message applied |
 | 16 | 8 | hash: F in M2, H from M3, 0 in echo mode |
 | 24 | 8 | live orders (0 in M2 and in echo mode) |
-| 32 | 8 | nanoseconds inside the program: from the return of the receive call for the packet that made this run deliverable, to just before the send call |
+| 32 | 8 | nanoseconds inside the program: from the return of the receive call for the packet that made this run deliverable, to just before the send call; if a tick made the run deliverable, from that tick |
 
 After the end of session one last reply is sent with flag bit 1, message count 0 and last sequence `next` - 1. The sender does not give it to the tracker; it ends the run. If it has not come 1 second after the last end-of-session packet, the sender stops anyway and counts `end_reply_missing`.
 
@@ -1180,6 +1181,8 @@ Thin programs. They parse arguments, open files and sockets, and call the core. 
 | `irr_echo` | `apps/irr_echo.cpp` | bare echo baseline: same two sockets, answers each data packet on line A with a 40-byte reply, no arbiter, no queue, no book; ends at the end of session; needed only for timing runs | M3, optional |
 | `irr.Main` | `java/src/irr/Main.java` | the Java book | M3 |
 
+Defaults of `irr_recv`: the addresses and ports of section 1, queue and gap timeout of section 1, `--threads 2`, `--consumer count`; `--hashlog` needs `--consumer book`. The status line of `irr_count` is `status ok=N empty=N unknown_type=N bad_length=N bad_field=N`; a type byte from 0x21 to 0x7e prints as itself, any other as `0x` and two hex digits, in both `irr_count` and `count_types.py`. `irr_count` returns 2 if a message is `Empty`, `BadLength` or `BadField`; an unknown type alone returns 0. A read error prints `end=error` and returns 1. A broken invariant under `--check-every` prints the message number on standard error and returns 1.
+
 `--spin-us N` busy-waits N microseconds before the reply. It exists only to test the measuring rig (section 16.8).
 
 Numbers `N` of `irr_count`, `irr_book` and `irr.Main` are one or more ASCII digits and at most 9223372036854775807 (2^63 - 1, the largest a Java `long` holds). `--checkpoint` and `--check-every` are at least 1; without `--check-every` the invariants are never checked. Anything else is wrong usage. (Added Dec 1, 2026: this file named neither a range nor a meaning for 0, and the two books had read it differently.)
@@ -1398,7 +1401,7 @@ Status: designed, not built. It may start only after stop line 3. Paths: `core/i
 | 14 | `poll`, `epoll` or `recvmmsg`? | `poll` and `recvmsg`; two sockets do not need more |
 | 15 | C++ standard library on Linux | libstdc++ |
 | 16 | Multicast test network without two machines | two network namespaces and a veth pair; not the loopback interface |
-| 17 | Docker on the Mac | one container started with `--privileged` that runs the same namespace script as CI; functional tests only. `CHECK:` it works in Docker Desktop's virtual machine (the daemon was off when this was written) |
+| 17 | Docker on the Mac | one container started with `--privileged` that runs the same namespace script as CI; functional tests only. It works in Docker Desktop's virtual machine (checked Dec 1, 2026 with `scripts/linux.sh --privileged scripts/e2e_netns.sh --suite`) |
 | 18 | One core or two on the RP2040? | one core; stamping on the second core is the first improvement to try if the stamp error is above 5 µs p99.9 |
 | 19 | PIO time stamps at system clock? | not in M4; possible later, about 4 hours |
 | 20 | RP2350 version of the board? | acceptable if the RP2040 one is out of stock. The FreeRTOS report ([issue 1401](https://github.com/FreeRTOS/FreeRTOS-Kernel/issues/1401)) was closed on Apr 17, 2026 as intended behaviour: create objects after the scheduler starts |
