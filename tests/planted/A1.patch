@@ -1,0 +1,10 @@
+--- a/core/src/arbiter.cpp
++++ b/core/src/arbiter.cpp
+@@ -122,7 +122,6 @@
+   gaps_.push_back(gap);
+   ++counters_.gaps;
+   counters_.missing += target - next_;
+-  next_ = target;
+   sink_.on_gap(gap.first, gap.last);
+   drain();
+ }

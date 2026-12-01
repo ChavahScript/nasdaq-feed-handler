@@ -1,0 +1,14 @@
+--- a/core/src/book.cpp
++++ b/core/src/book.cpp
+@@ -127,9 +127,10 @@
+   if (orders_.contains(replace.new_ref)) {  // the original counts as live
+     return Reject::DupRef;
+   }
++  const std::uint32_t shares = found->second.shares;
+   const itch::Side side = found->second.side;  // not in the message; carried over
+   remove(found);
+-  insert(replace.new_ref, replace.h.locate, side, replace.price, replace.shares);
++  insert(replace.new_ref, replace.h.locate, side, replace.price, shares);
+   count_crossed(replace.h);
+   return Reject::None;
+ }

@@ -1,0 +1,11 @@
+--- a/core/src/book.cpp
++++ b/core/src/book.cpp
+@@ -94,7 +94,7 @@
+ 
+ // The printed price is not the displayed one, so it says nothing about the queue (SPEC 4.6, 7.6).
+ Reject Book::apply_event(const itch::OrderExecutedWithPrice& executed) {
+-  return reduce(executed.ref, executed.h.locate, executed.shares, false);
++  return executed.shares == 0 ? Reject::ZeroShares : Reject::None;
+ }
+ 
+ Reject Book::apply_event(const itch::OrderCancel& cancel) {

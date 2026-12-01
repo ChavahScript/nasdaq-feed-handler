@@ -1,0 +1,11 @@
+--- a/core/src/book.cpp
++++ b/core/src/book.cpp
+@@ -129,7 +129,7 @@
+   }
+   const itch::Side side = found->second.side;  // not in the message; carried over
+   remove(found);
+-  insert(replace.new_ref, replace.h.locate, side, replace.price, replace.shares);
++  insert(replace.old_ref, replace.h.locate, side, replace.price, replace.shares);
+   count_crossed(replace.h);
+   return Reject::None;
+ }

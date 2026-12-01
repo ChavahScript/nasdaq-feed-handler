@@ -1,0 +1,11 @@
+--- a/core/src/book.cpp
++++ b/core/src/book.cpp
+@@ -98,7 +98,7 @@
+ }
+ 
+ Reject Book::apply_event(const itch::OrderCancel& cancel) {
+-  return reduce(cancel.ref, cancel.h.locate, cancel.shares, false);
++  return apply_event(itch::OrderDelete{cancel.h, cancel.ref});
+ }
+ 
+ Reject Book::apply_event(const itch::OrderDelete& erased) {

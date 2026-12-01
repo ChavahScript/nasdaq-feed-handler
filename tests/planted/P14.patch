@@ -1,0 +1,11 @@
+--- a/core/src/book.cpp
++++ b/core/src/book.cpp
+@@ -26,7 +26,7 @@
+ 
+ std::uint64_t mix64(std::uint64_t x) noexcept {
+   x += 0x9E3779B97F4A7C15U;
+-  x = (x ^ (x >> 30)) * 0xBF58476D1CE4E5B9U;
++  x = (x ^ static_cast<std::uint64_t>(static_cast<std::int64_t>(x) >> 30)) * 0xBF58476D1CE4E5B9U;
+   x = (x ^ (x >> 27)) * 0x94D049BB133111EBU;
+   return x ^ (x >> 31);
+ }

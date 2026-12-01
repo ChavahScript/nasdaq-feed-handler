@@ -1,0 +1,11 @@
+--- a/core/src/book.cpp
++++ b/core/src/book.cpp
+@@ -81,7 +81,7 @@
+     return Reject::ZeroShares;
+   }
+   if (orders_.contains(add.ref)) {
+-    return Reject::DupRef;
++    remove(orders_.find(add.ref));
+   }
+   insert(add.ref, add.h.locate, add.side, add.price, add.shares);
+   count_crossed(add.h);

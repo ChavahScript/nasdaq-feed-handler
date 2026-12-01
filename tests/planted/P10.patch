@@ -1,0 +1,11 @@
+--- a/core/src/book.cpp
++++ b/core/src/book.cpp
+@@ -125,7 +125,7 @@
+     return Reject::LocateMismatch;
+   }
+   if (orders_.contains(replace.new_ref)) {  // the original counts as live
+-    return Reject::DupRef;
++    remove(orders_.find(replace.new_ref));
+   }
+   const itch::Side side = found->second.side;  // not in the message; carried over
+   remove(found);

@@ -1,0 +1,11 @@
+--- a/core/src/book.cpp
++++ b/core/src/book.cpp
+@@ -158,7 +158,7 @@
+   if (ask_referee) {
+     count_execution(order);
+   }
+-  if (shares == order.shares) {
++  if (shares > order.shares) {
+     remove(found);
+     return Reject::None;
+   }

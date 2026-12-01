@@ -1,0 +1,11 @@
+--- a/core/src/book.cpp
++++ b/core/src/book.cpp
+@@ -153,7 +153,7 @@
+     return Reject::LocateMismatch;
+   }
+   if (shares > order.shares) {
+-    return Reject::OverReduce;
++    shares = order.shares;
+   }
+   if (ask_referee) {
+     count_execution(order);
