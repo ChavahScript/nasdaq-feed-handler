@@ -25,6 +25,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 [ -f "$data" ] || die "$data is not there: tools/fetch_data.py fetches it"
+case $table in ''|/*) ;; *) table=$PWD/$table ;; esac   # the script changes directory
 
 copy=$(mktemp -d "${TMPDIR:-/tmp}/irr_referee.XXXXXX")
 cleanup() { find "$copy" -depth -delete 2>/dev/null || true; }

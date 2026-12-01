@@ -33,6 +33,8 @@ if command -v uv >/dev/null; then python="uv run --no-project --python 3.13 pyth
 if [ "$(uname -s)" = Linux ]; then here=$PWD linux=(); else here=/src linux=(scripts/linux.sh --privileged); fi
 
 mkdir -p build/whole_day "$(dirname "$out")"
+commit=$(git rev-parse HEAD) tree=clean
+[ -z "$(git status --porcelain -- . ':!results')" ] || tree=dirty
 runs=build/whole_day/net.jsonl
 : >"$runs"
 [ -f "$log" ] || gzip -dc "$data" | java -Xmx3g -cp build/java irr.Main --hashlog "$log" >build/whole_day/java.txt
@@ -60,11 +62,9 @@ run --mode independent --seed 42
 run --mode independent --seed 43
 if [ "$long" = 1 ]; then run --mode independent --seed 43 --drop-ppm 50000 --dup-ppm 0 --delay-ppm 0; fi
 
-$python - "$runs" "$out" "$f_of_file" <<'PY'
-import json, platform, subprocess, sys
-runs, out, f_of_file = sys.argv[1:]
-def git(*args):
-    return subprocess.run(["git", *args], capture_output=True, text=True).stdout.strip()
+$python - "$runs" "$out" "$f_of_file" "$commit" "$tree" <<'PY'
+import json, platform, sys
+runs, out, f_of_file, commit, tree = sys.argv[1:]
 rows = []
 for line in open(runs, encoding="utf-8"):
     d = json.loads(line)
@@ -93,7 +93,7 @@ for line in open(runs, encoding="utf-8"):
         "datagrams": [x["datagrams"] for x in lines], "queue": recv["queue"],
     })
 result = {"what": "one historical Nasdaq BX day (2019-12-30) from Nasdaq's public sample files, replayed with simulated loss between two Linux network namespaces; functional runs, nothing is timed",
-          "commit": git("rev-parse", "HEAD"), "tree": "dirty" if git("status", "--porcelain", "--", ":!results") else "clean",
+          "commit": commit, "tree": tree,
           "host": platform.system(), "command": "scripts/whole_day_net.sh", "runs": rows}
 with open(out, "w", encoding="utf-8") as f:
     json.dump(result, f, indent=1)

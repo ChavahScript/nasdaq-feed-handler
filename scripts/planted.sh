@@ -28,6 +28,7 @@ done
 if [ -n "$(git -C "$root" status --porcelain -- core replay apps tests/planted)" ]; then
   echo "planted: note: uncommitted changes are not part of this run" >&2
 fi
+case $table in ''|/*) ;; *) table=$PWD/$table ;; esac   # the script changes directory
 
 copy=$(mktemp -d "${TMPDIR:-/tmp}/irr_planted.XXXXXX")
 cleanup() { find "$copy" -depth -delete 2>/dev/null || true; }
