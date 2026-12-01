@@ -76,8 +76,8 @@ nasdaqtrader.com answers a script challenge instead of the file when several req
 |---|---|
 | Address | [market_history_2019.csv](https://cdn.cboe.com/resources/us/equities/market-statistics/historical-market-volume/market_history_2019.csv), from Cboe's [historical market volume](https://www.cboe.com/markets/us/equities/market-statistics/historical-market-volume) page |
 | Size, SHA-256 of the copy read | 659,899 bytes, `a4f2495c952fff817f5d6d8b8b28ee940e38a889edf8dcf92646cc05fec960c4` |
-| Used | one row: 2019-12-30, "NASDAQ BX (B)", shares and trades by tape. The figures are in [TESTING.md](TESTING.md) section 9 |
-| Terms | the page links Cboe's Terms & Conditions. `CHECK:` read them. Only four shares figures and four trade counts are quoted here, with the source |
+| Used | one row: 2019-12-30, "NASDAQ BX (B)", shares, dollars and trades by tape. The figures are in [TESTING.md](TESTING.md) section 9 |
+| Terms | the page links Cboe's Terms & Conditions. `CHECK:` read them. Only four shares figures, four dollar figures and four trade counts are quoted, with the source |
 | Never | commit the CSV |
 
 ## 4. Board documents

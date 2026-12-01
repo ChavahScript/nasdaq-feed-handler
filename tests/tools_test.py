@@ -186,10 +186,26 @@ class TapeVolume(unittest.TestCase):
         self.assertEqual(tape_volume.main([], io.BytesIO(binary(G1)), out), 0)
         self.assertIn("shares tape A total=585 E=510 C=50 P=25 Q=0 cboe=35311644 difference=-35311059", out.getvalue())
         self.assertIn("trades all total=5 cboe=715897", out.getvalue())
+        # Dollars: 200 and 300 shares of order 1001 at 10.0000, C 50 at 10.0400, P 25 at 10.0300; message 13
+        # executes an order that does not exist.
+        self.assertIn("dollars tape A total=5752.7500 E=5000.0000 C=502.0000 P=250.7500 Q=0.0000 cboe=", out.getvalue())
+        self.assertIn("note 1 x E of an unknown order, counted as 0 dollars", out.getvalue())
+
+    def test_dollars_of_a_replaced_order(self):  # the price of the last U, and B takes the dollars back
+        add = itch("A", 1, be(1, 8) + b"B" + be(100, 4) + b"IRRA    " + be(100_000, 4))
+        replace = itch("U", 1, be(1, 8) + be(2, 8) + be(100, 4) + be(123_456, 4))
+        execute = lambda ref, n, m: itch("E", 1, be(ref, 8) + be(n, 4) + be(m, 8))
+        out = io.StringIO()
+        messages = [directory(1, "P"), add, execute(1, 3, 1), replace, execute(2, 5, 2), execute(2, 7, 3),
+                    itch("B", 1, be(3, 8)), itch("D", 1, be(2, 8)), execute(2, 1, 4)]
+        self.assertEqual(tape_volume.main(["--no-reference"], io.BytesIO(binary(messages)), out), 0)
+        self.assertIn("dollars tape B total=91.7280 E=91.7280 ", out.getvalue())  # 3 x 10.0000 + 5 x 12.3456
+        self.assertIn("note 1 x E of an unknown order", out.getvalue())
 
     def test_reference_totals(self):  # the table of TESTING 9 adds up
         self.assertEqual(sum(tape_volume.CBOE_SHARES.values()), 74_520_612)
         self.assertEqual(sum(tape_volume.CBOE_TRADES.values()), 715_897)
+        self.assertEqual(sum(tape_volume.CBOE_NOTIONAL.values()), 31_815_337_959_003)
 
     def test_truncated(self):
         with contextlib.redirect_stderr(io.StringIO()):

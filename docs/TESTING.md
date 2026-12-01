@@ -378,6 +378,7 @@ O3 in detail (`tools/tape_volume.py`, reads fields only, keeps no book):
 - Leave out locates whose `R` message has authenticity `T`.
 - Tape A is market category `N`; tape B is `A`, `P`, `Z`, `V`; tape C is `Q`, `G`, `S`.
 - Trades = number of those messages.
+- Dollars (added Dec 1, 2026, after shares and trades had been found equal) = shares times price: for `E` the price of the resting order, which is the one of its `A` or `F` or of the last `U`; for `C` the execution price; for `P` and `Q` their own. This is the only check from outside that sees prices.
 - Published figures for NASDAQ BX (B) on 2019-12-30, from [Cboe's 2019 file](https://cdn.cboe.com/resources/us/equities/market-statistics/historical-market-volume/market_history_2019.csv):
 
 | | Tape A | Tape B | Tape C | Total |
@@ -386,6 +387,8 @@ O3 in detail (`tools/tape_volume.py`, reads fields only, keeps no book):
 | Shares, this file | [X] | [X] | [X] | [X] |
 | Trades, Cboe | 337,985 | 144,234 | 233,678 | 715,897 |
 | Trades, this file | [X] | [X] | [X] | [X] |
+| Dollars, Cboe | 1,125,624,290.2335 | 1,014,224,829.0690 | 1,041,684,676.5978 | 3,181,533,795.9003 |
+| Dollars, this file | [X] | [X] | [X] | [X] |
 
 Expected: equal, or a difference with a named cause. Equality was not tested when this was written (it needs the whole file).
 
