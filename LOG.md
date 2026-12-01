@@ -67,6 +67,8 @@ Ran (the final runs; each wrote its file in `results/`):
 | `scripts/whole_day.sh` | `22476d2` | 29,156,757 messages, 0 mismatches, 0 rejects, all twelve Cboe figures equal |
 | `scripts/whole_day_net.sh --long` | `e62bc9c` | 9 runs, all passed; 0 kernel drops |
 
+A fresh clone of commit `4fc667e`, following the quick start of the README block by block (without `brew install`, and with the data file copied in instead of downloaded again): 174 of 174 tests, Java 89 of 89, 100 hostile flows without a difference, 24 of 24 planted bugs, 7 of 7 end-to-end cases, `scripts/whole_day.sh` and `scripts/whole_day_net.sh` (8 runs) with exit code 0.
+
 Numbers that are not in `results/`:
 
 | What | Value | Command |

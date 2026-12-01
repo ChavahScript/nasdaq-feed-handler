@@ -84,7 +84,7 @@ Filled only when the command has run on a named commit. All of it ran on the mac
 
 | Claim | Command | Commit | Result |
 |---|---|---|---|
-| Unit tests pass from a fresh clone | `cmake --preset mac-debug && cmake --build --preset mac-debug -j4 && ctest --preset mac-debug -j4` | FRESHCOMMIT | FRESHRESULT |
+| A fresh clone works with the commands of the README | `git clone`, then every block of the README's quick start except `brew install` (the tools were there) and the download (the file was copied in, `tools/fetch_data.py` checked it) | `4fc667e` | 174 of 174 tests on macOS; Java 89 of 89; 100 hostile flows, no difference; planted bugs 24 of 24; end-to-end suite 7 of 7; `whole_day.sh` and `whole_day_net.sh` exit code 0 |
 | Every preset and test | `scripts/check_all.sh`, also through `scripts/linux.sh` | `22476d2`, `22476d2` | mac-debug 174; mac-release 174; mac-asan 174; mac-tsan 175; linux-gcc 175; linux-clang 175; linux-release 175; linux-asan 175; linux-tsan 176; Java 89; 0 failed |
 | Clean under ASan, UBSan, TSan | the `-asan` and `-tsan` presets of the same run; end-to-end suites with both builds | same | clean |
 | The TSan job can fail | T2.28 in the `-tsan` presets | same | the planted race is reported on arm64 macOS and Linux |
