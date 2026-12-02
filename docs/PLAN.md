@@ -2,22 +2,22 @@
 
 Milestones, what makes each one done, and what is left out. What each part must do is in [SPEC.md](SPEC.md); test names such as T1.03 and S4 are in [TESTING.md](TESTING.md).
 
-A box is ticked only when a command has shown it on the commit named in [../LOG.md](../LOG.md). **CI has not run yet** (nothing has been pushed), so a box that says "in CI" is open even where the same command passed on the Mac and in the Linux image; the line under it says what did pass.
+A box is ticked only when a command has shown it on the commit named in [../LOG.md](../LOG.md). CI ran on GitHub Actions and passed on commit `96d7039` (run 46784217553, [ci.txt](../results/ci.txt)); a box that says "in CI" names the run, and the line under it says what passed where.
 
 ## 1. Order
 
 | Milestone | What exists at the end | Stop line | State |
 |---|---|---|---|
-| M0 | toolchain checked, data fetched, empty repository with CI | | done, except CI |
-| M1 | C++20 parser, byte vectors, fuzzing in CI | 1 | built, shown locally; tag waits for CI |
-| M2 | MoldUDP64, arbiter, queue, receiver threads on Linux, C replay core part 1 | 2 | built, shown locally; tag waits for CI |
-| M3 | C++ book and Java 21 book compared after every message of one BX day, offline and over UDP with seeded loss | 3 | built, shown locally; tag waits for CI and 3.5 more hours of `fuzz_itch` |
+| M0 | toolchain checked, data fetched, empty repository with CI | | done, except the box for CI on an empty repository: CI first ran on the full code |
+| M1 | C++20 parser, byte vectors, fuzzing in CI | 1 | built, shown locally and in CI; no tag (rule 1) |
+| M2 | MoldUDP64, arbiter, queue, receiver threads on Linux, C replay core part 1 | 2 | built, shown locally and in CI; no tag (rule 1) |
+| M3 | C++ book and Java 21 book compared after every message of one BX day, offline and over UDP with seeded loss | 3 | built, shown locally and in CI; no tag (rule 1); 3.5 more hours of `fuzz_itch` are open |
 | M4 | an Ethernet board as sender | 4 | designed, not built |
 | M5 | fast book | | designed, not built |
 
 Rules:
 
-1. A stop line is a tag (`stop-1`, `stop-2`, `stop-3`) on a public commit with green CI and every box of its list ticked. Stop lines are tagged in order.
+1. A stop line is a tag (`stop-1`, `stop-2`, `stop-3`) on a public commit with green CI and every box of its list ticked. Stop lines are tagged in order. The repository is private on Dec 1, 2026, and only the owner makes it public, so no stop line is tagged yet.
 2. If work stops, it stops at the last stop line, and the documents say what is true there. A smaller true thing beats a larger half-built one.
 3. M4 and M5 do not start before stop line 3.
 
@@ -27,17 +27,18 @@ Rules:
 - [x] LLVM's own clang links a trivial target with `-fsanitize=fuzzer`.
 - [x] `data/20191230.BX_ITCH_50.gz` is 390,561,039 bytes, `gzip -t` passes, and its SHA-256 is written in DATA.md.
 - [ ] CI is green on an empty repository (configure and zero tests).
-- [ ] Two network namespaces joined by a veth pair pass one multicast datagram, in a Linux container and in CI.
-  Container: yes (`scripts/linux.sh --privileged scripts/e2e_netns.sh --suite`). CI: not run.
+  Not done in this order: the first CI run was on the full code (run 46748324831 on `a662649`, cancelled by the next push while `differential` ran; the other 13 jobs passed). Run 46749907615 on `c0f24ad` passed.
+- [x] Two network namespaces joined by a veth pair pass one multicast datagram, in a Linux container and in CI.
+  Container: yes (`scripts/linux.sh --privileged scripts/e2e_netns.sh --suite`). CI: job `e2e`, 7 of 7 cases with the GCC build and 7 of 7 with the TSan build (run 46784217553).
 
 ## 3. M1: parser (stop line 1)
 
 Tasks: `message_length` and `parse` (SPEC 5); test vectors; fuzz target and seeds; sanitizer presets and CI jobs; `irr_count` and `tools/count_types.py`.
 
 - [ ] T1.01 to T1.23 pass in Debug and under ASan and UBSan, on GCC and Clang in CI.
-  Local: pass with Apple clang 21, GCC 15.2 and Clang 21.1.8 ([tests-mac](../results/tests-mac.txt), [tests-linux](../results/tests-linux.txt)). CI: not run.
-- [ ] `fuzz_itch` ran 30 minutes locally and 60 seconds in CI; executions, coverage and findings are in LOG.md.
-  Local: 1,801 s, 709,197,755 executions, no finding. CI: not run.
+  Local: pass with Apple clang 21, GCC 15.2 and Clang 21.1.8 ([tests-mac](../results/tests-mac.txt), [tests-linux](../results/tests-linux.txt)). CI (run 46784217553): Debug with GCC 15.2 and Clang 22.1, ASan and UBSan with Clang 22.1, 170 unit tests each. Open: ASan and UBSan with GCC; no preset builds the unit tests that way (job `replay-c` does it for the C tests only).
+- [x] `fuzz_itch` ran 30 minutes locally and 60 seconds in CI; executions, coverage and findings are in LOG.md.
+  Local: 1,801 s, 709,197,755 executions, no finding. CI: 61 s, 14,942,225 executions, no finding (run 46784217553, [ci.txt](../results/ci.txt)).
 - [x] For the whole day, `irr_count` and `count_types.py` print the same counts by type, with 0 for every status other than `Ok` (or the difference is explained).
 
 True at stop line 1: a C++20 parser for a real exchange format, tested from constructed byte vectors, fuzzed under two sanitizers in CI. Not true: order book, networking, threads.
@@ -46,8 +47,8 @@ True at stop line 1: a C++20 parser for a real exchange format, tested from cons
 
 Tasks: MoldUDP64 decoder (SPEC 9); arbiter (10); bounded queue (11); receiver (12, 13); replay core part 1 in C (14.1 to 14.4); `irr_send`, network-namespace script, `predict_faults.py`, TSan and arm64 jobs.
 
-- [ ] T2.01 to T2.40 pass; `ctest -L threads` is clean under TSan on x86-64 and on arm64. T4.03 (host digest) passes.
-  arm64: yes, on macOS and in the Linux image. x86-64: not run (CI has it).
+- [x] T2.01 to T2.40 pass; `ctest -L threads` is clean under TSan on x86-64 and on arm64. T4.03 (host digest) passes.
+  arm64: on macOS, in the Linux image and in CI (`tsan-arm`). x86-64: in CI (`tsan`, with the planted race T2.28 reported). T2.40: CI job `e2e`. All in run 46784217553.
 - [x] Lossless run of 1,000,000 messages over multicast between two network namespaces: F equals F of the file prefix.
 - [x] Disjoint loss (seed 42, 1 percent on each line, copies 0.5 percent, delays 0.5 percent up to 4): zero gaps, same F.
 - [x] Independent loss (same seed and rates): the messages reported missing are exactly those of the packets `predict_faults.py` lists as dropped on both lines (compared as a set of sequence numbers).
@@ -59,8 +60,8 @@ True at stop line 2: multithreaded C++20 on Linux, UDP multicast sockets, gap re
 
 Tasks: C++ book with H, K, V and the referee counters (SPEC 6, 7); Java book, written without reading the C++ (8); differential harness and planted bugs; replay core part 2 in C (14.5, 14.6); whole day offline and over UDP; outside checks O2 and O3.
 
-- [ ] T3.01 to T3.36 pass in CI, C++ and Java. T3.37 to T3.40 are done locally and logged.
-  All of them locally. CI: not run.
+- [x] T3.01 to T3.36 pass in CI, C++ and Java. T3.37 to T3.40 are done locally and logged.
+  All of them locally. CI (run 46784217553): the unit tests, Java 89, T3.28 and T3.29 with 1,000 flows each, T3.30 with 24 of 24 planted bugs, T3.36 in `e2e`.
 - [x] Every planted bug in TESTING section 8 makes the comparison fail at the message listed there.
 - [x] Whole day offline: `cmp build/cpp.hashlog build/java.hashlog` prints nothing; both programs print the same lines; 29,156,757 messages, 0 mismatches.
 - [x] Whole day over UDP with disjoint loss: the receiver's hash log is identical to Java's.
@@ -116,8 +117,8 @@ Never cut: byte vectors from the specification, the arbiter under seeded loss, t
 | A separate Linux machine for the network part | optional; namespaces in a container and in CI replace it | SPEC 2 |
 | Reading Nasdaq's and Cboe's general terms | needs a person | DATA 1 and 3 |
 | What a replacement does to queue priority on BX | the rulebook refused a script; needs a person with a browser | SPEC 7.4 |
-| A line-by-line reading of the specification by a person | to do | |
-| The first run of CI, on x86-64 and arm64 | nothing has been pushed yet | TESTING 2 |
+| A line-by-line reading of the specification and the code by a person | to do | |
+| ASan and UBSan with GCC for the C++ unit tests | no preset builds them that way; ASan and UBSan with Clang run on the Mac, in the Linux image and in CI | TESTING 2 |
 | `fuzz_itch` for 4 hours in total | 30 minutes were run; its coverage stopped growing within seconds | TESTING 7 |
 | The third-party book (O4) | after the release | TESTING 9 |
 | An open-loop or overloaded whole-day run | the runs are closed loop (window 64), so the queue never held more than 64 of its 1,024 batches and the kernel dropped nothing. The full queue was exercised with `--queue 1` on 50,000 synthetic messages. With `--queue 1 --pace window:1000` the kernel dropped 45,977 datagrams and the missing set was larger than the prediction, as it must be; this is kept in LOG.md | TESTING 10 |
