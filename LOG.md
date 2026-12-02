@@ -144,6 +144,8 @@ Ran (command -> result):
 | the same, after the fixes of this review | copies of `94260fa`; the file names `c1f5dde`, the HEAD at the end | 229 mutants: 157 killed, 1 by the time limit, 28 do not build, 43 survive (41 distinct edits), each listed with a reason in `tests/mutants_accepted.tsv`; exit code 0 ([mutants-receiver](results/mutants-receiver.json)) |
 | `uv run --no-project --python 3.13 tools/mutants.py --workers 2` (Mac) | copies of `c1f5dde`; the file names `f62c6ac` | 810 mutants: 701 killed, 17 by the time limit, 59 do not build, 33 survive (29 distinct edits), 0 without a reason; exit code 0 ([mutants](results/mutants.json)). Before: 716, 59, 35 at `584c18e` |
 | mac-asan with libc++ bounds checks, all tests (scratch build directory) | `1ead37f` | 174 of 174 |
+| `scripts/linux.sh scripts/check_all.sh --jobs 3 --out ...` | `ce93ad7` (no code differs from `92ff1fa`) | linux-gcc, linux-clang, linux-release, linux-asan 190 of 190 each; linux-tsan 191 of 191; linux-fuzz built without a warning; Java 89 ([tests-linux](results/tests-linux.txt)) |
+| `scripts/linux.sh --privileged scripts/e2e_netns.sh --suite --seed 42` and `43`, builds linux-gcc, linux-release, linux-asan, linux-tsan | `92ff1fa` | 56 of 56 cases pass; every line of output equal to the run at `22476d2` but the commit ([e2e-suites](results/e2e-suites.txt)) |
 
 Overload, measured (the run kept as failed in the entry above, repeated; `build/` holds the JSON lines):
 

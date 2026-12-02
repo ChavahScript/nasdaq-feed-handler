@@ -1,4 +1,4 @@
-commit 22476d23940b8e4d43a1e31061f2ee0812e3d44b, in the Linux image of scripts/linux.sh
+commit 92ff1fa14eafd65f2bf179db026413f0e8683fb2, in the Linux image of scripts/linux.sh
 == scripts/linux.sh --privileged scripts/e2e_netns.sh --suite --seed 42 --build linux-gcc
   packets 46765, lost on A 0, on B 0, on both 0; gap events 0; missing messages predicted 0, reported 0; kernel drops 0; count hash 3b5338976eaba674
 pass T2.40 lossless
