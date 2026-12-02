@@ -135,6 +135,16 @@ FAULT  2026-12-01  found by tools/mutants.py with 2 workers on the receiver (one
        The kills of that mutant run are not used; it was run again
 ```
 
+Ran (command -> result):
+
+| Command | Commit | Result |
+|---|---|---|
+| `ctest -R '^test_receiver/'` in linux-gcc, linux-clang, linux-asan, linux-tsan (image of `scripts/linux.sh`) | `1ead37f` | 13 of 13 each; 15 repetitions under TSan and ASan, 0 failed |
+| `tools/mutants.py --only core/src/receiver.cpp --workers 2` in the image, first run | `1ead37f` | discarded: one worker stopped at its baseline (the fault of the fixed ports below), so its kills say nothing |
+| the same, after the fixes of this review | copies of `94260fa`; the file names `c1f5dde`, the HEAD at the end | 229 mutants: 157 killed, 1 by the time limit, 28 do not build, 43 survive (41 distinct edits), each listed with a reason in `tests/mutants_accepted.tsv`; exit code 0 ([mutants-receiver](results/mutants-receiver.json)) |
+| `uv run --no-project --python 3.13 tools/mutants.py --workers 2` (Mac) | copies of `c1f5dde`; the file names `f62c6ac` | 810 mutants: 701 killed, 17 by the time limit, 59 do not build, 33 survive (29 distinct edits), 0 without a reason; exit code 0 ([mutants](results/mutants.json)). Before: 716, 59, 35 at `584c18e` |
+| mac-asan with libc++ bounds checks, all tests (scratch build directory) | `1ead37f` | 174 of 174 |
+
 Overload, measured (the run kept as failed in the entry above, repeated; `build/` holds the JSON lines):
 
 | Command | Receiver of | Runs | Result |

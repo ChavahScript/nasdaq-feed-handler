@@ -125,6 +125,8 @@ Filled only when the command has run on a named commit. All of it ran on the mac
 | Planted bugs caught at the predicted place | `scripts/planted.sh` | `22476d2` | 24 of 24 (15 in the book, 1 arbiter, 1 queue, 7 for the invariant checker) |
 | The referee counters can fail | `scripts/referee_controls.sh` | `e62bc9c` | 5 of 5 planted bugs move the listed counter; one control shows what the day cannot test |
 | One-edit mutants | `tools/mutants.py` | `584c18e` | 810: 716 killed (17 of them by the time limit), 59 do not build, 35 survive with a listed reason (31 distinct edits), 0 without |
+| The same after the code review (standard library bounds checked, two wrongly accepted survivors removed) | `tools/mutants.py` | `94260fa` | 810: 718 killed (17 by the time limit), 59 do not build, 33 survive with a listed reason (29 distinct edits), 0 without |
+| Mutants of the receiver | `scripts/linux.sh python3 tools/mutants.py --only core/src/receiver.cpp` | `94260fa` | 229: 158 killed (1 by the time limit), 28 do not build, 43 survive with a listed reason (41 distinct edits), 0 without |
 | Two books agree after every message of the day | `scripts/whole_day.sh` | first at `c0f24ad`, recorded at `22476d2` | 29,156,757 messages, 0 mismatches; first run, first attempt |
 | The same over UDP with loss | `scripts/whole_day_net.sh` | `e62bc9c` | seeds 42 and 43, disjoint: 29,156,757 messages each, 0 mismatches |
 | Held-out seeds | `scripts/check_all.sh --differential` | `22476d2` | seeds 900001 to 900500, valid and hostile, 1,000 flows of 5,000 messages: no difference |
@@ -149,6 +151,7 @@ Every number above has a file in [../results/](../results/) and a command that w
 | `env-mac.json`, `env-linux.json` | `scripts/env_report.sh`, also through `scripts/linux.sh` | |
 | `planted.txt` | `scripts/planted.sh --table results/planted.txt` (also passes in the Linux image) | |
 | `mutants.json` | `tools/mutants.py --out results/mutants.json` | about half an hour |
+| `mutants-receiver.json` | `scripts/linux.sh bash -c 'git config --global --add safe.directory /src && python3 tools/mutants.py --only core/src/receiver.cpp --out results/mutants-receiver.json'` | Docker, about 15 minutes |
 | `fuzz.json` | `scripts/fuzz.sh` | an hour |
 | `day-offline.json` | `scripts/whole_day.sh` | the data file |
 | `referee.txt` | `scripts/referee_controls.sh --table results/referee.txt` | the data file |

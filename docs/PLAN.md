@@ -123,7 +123,7 @@ Never cut: byte vectors from the specification, the arbiter under seeded loss, t
 | The third-party book (O4) | after the release | TESTING 9 |
 | An open-loop or overloaded whole-day run | the runs are closed loop (window 64), so the queue never held more than 64 of its 1,024 batches and the kernel dropped nothing. The full queue was exercised with `--queue 1` on 50,000 synthetic messages. With `--queue 1 --pace window:1000` the kernel dropped 45,977 datagrams and the missing set was larger than the prediction, as it must be; this is kept in LOG.md. Repeated 4 times with the receiver of `1ead37f` (and 3 times with that of `96d7039`): every datagram of both lines was received or counted as a kernel drop, `late` was 0, and 20,307 to 20,603 of the 50,000 messages were reported missing where 5 were predicted. Overload is described in SPEC 11 and the README; nothing repairs it | TESTING 10 |
 | The rules for rejects, `Q`, `B`, non-printable `C` and header-only types that the day does not hold | constructed inputs only: the recorded day has none | TESTING 5, 6 |
-| Mutants of the receiver, the sender and the Java book | not covered by `tools/mutants.py`; the end-to-end runs and the differential runs stand in | TESTING 8 |
+| Mutants of the sender and the Java book | not covered by `tools/mutants.py`; the end-to-end runs and the differential runs stand in. The receiver is covered in the Linux image since Dec 1, 2026 ([mutants-receiver](../results/mutants-receiver.json)) | TESTING 8 |
 | Pinning (`--cpu-reader`, `--cpu-book`) and `--spin-us` | parsed, not measured; they serve timing runs | SPEC 15 |
 
 ## 10. Definition of done for the project

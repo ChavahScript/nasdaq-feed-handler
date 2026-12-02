@@ -1,13 +1,13 @@
 {
  "what": "one-edit mutants against the unit tests, with ASan and UBSan",
- "commit": "584c18eb929fc0867fe9e174810646441bb47063",
+ "commit": "f62c6ac12b33a12f5684438a3febb41f0f8e2c76",
  "command": "tools/mutants.py --out results/mutants.json",
  "preset": "mac-asan",
  "mutants": 810,
  "outcomes": {
-  "killed": 699,
+  "killed": 701,
   "does not build": 59,
-  "survived": 35,
+  "survived": 33,
   "killed by the time limit": 17
  },
  "by_file": {
@@ -16,14 +16,13 @@
    "does not build": 13
   },
   "core/src/mold.cpp": {
-   "killed": 34,
-   "does not build": 1,
-   "survived": 1
+   "killed": 35,
+   "does not build": 1
   },
   "core/src/arbiter.cpp": {
    "killed": 78,
-   "does not build": 9,
-   "survived": 3
+   "survived": 3,
+   "does not build": 9
   },
   "core/src/book.cpp": {
    "killed": 124,
@@ -58,14 +57,14 @@
    "killed by the time limit": 1
   },
   "apps/binary_file.cpp": {
-   "does not build": 6,
    "killed": 39,
+   "does not build": 6,
    "survived": 3,
    "killed by the time limit": 3
   },
   "apps/irr_book.cpp": {
-   "killed": 61,
-   "survived": 6,
+   "killed": 62,
+   "survived": 5,
    "does not build": 4
   },
   "apps/irr_count.cpp": {
@@ -74,7 +73,7 @@
    "survived": 1
   }
  },
- "survivors_with_a_reason": 31,
+ "survivors_with_a_reason": 29,
  "survivors_without_a_reason": 0,
  "survivors": [
   {
@@ -96,11 +95,6 @@
    "file": "apps/irr_book.cpp",
    "edit": "\" < records\\n\", stderr); => \" <= records\\n\", stderr);",
    "reason": "the usage text"
-  },
-  {
-   "file": "apps/irr_book.cpp",
-   "edit": "for (std::size_t type = 0; type < counters.types.size(); ++type) { => for (std::size_t type = 0; type <= counters.types.size(); ++type) {",
-   "reason": "reads the first reject counter, which stays 0 (SPEC 7.2)"
   },
   {
    "file": "apps/irr_book.cpp",
@@ -161,11 +155,6 @@
    "file": "core/src/book.cpp",
    "edit": "return queued == orders_.size() && queued == live_orders(); => return queued == orders_.size() || queued == live_orders();",
    "reason": "inside check_invariants(); live_orders() is orders_.size(), and a missing order already breaks H"
-  },
-  {
-   "file": "core/src/mold.cpp",
-   "edit": "for (std::size_t i = 0; i < out.session.size(); ++i) { => for (std::size_t i = 0; i <= out.session.size(); ++i) {",
-   "reason": "the extra byte lands in the next field, which is written afterwards"
   },
   {
    "file": "replay/faults.c",

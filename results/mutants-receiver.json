@@ -1,0 +1,230 @@
+{
+ "what": "one-edit mutants against the unit tests, with ASan and UBSan",
+ "commit": "c1f5dde058d5d674fb285a41f04a85b0d5478b68",
+ "command": "tools/mutants.py --out results/mutants.json",
+ "preset": "linux-asan",
+ "mutants": 229,
+ "outcomes": {
+  "killed": 157,
+  "survived": 43,
+  "does not build": 28,
+  "killed by the time limit": 1
+ },
+ "by_file": {
+  "core/src/receiver.cpp": {
+   "killed": 157,
+   "survived": 43,
+   "does not build": 28,
+   "killed by the time limit": 1
+  }
+ },
+ "survivors_with_a_reason": 41,
+ "survivors_without_a_reason": 0,
+ "survivors": [
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "BoundedQueue<Batch> queue(config.two_threads ? config.queue_capacity : 1); => BoundedQueue<Batch> queue(config.two_threads ? config.queue_capacity : 2);",
+   "reason": "with one thread the queue is never used"
+  },
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "const int off = 0; => const int off = 1;",
+   "reason": "needs a second interface: with one, each socket has joined the group its own address names, so IP_MULTICAST_ALL makes no difference"
+  },
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "const int on = 1; => const int on = 2;",
+   "reason": "a boolean socket option: any value but 0 is on"
+  },
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "const std::uint64_t until = now_ns() + std::uint64_t{spin_us_} * 1000; => const std::uint64_t until = now_ns() + std::uint64_t{spin_us_} * 1001;",
+   "reason": "a busy wait 0.1 percent longer; an upper bound on time would make the test depend on the load of the machine"
+  },
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "constexpr int datagrams_after_end = 4096; => constexpr int datagrams_after_end = 4097;",
+   "reason": "a cap far above what any test leaves in a socket"
+  },
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "constexpr int datagrams_per_turn = 64; => constexpr int datagrams_per_turn = 65;",
+   "reason": "the cap only shares a turn between the lines; a tick waits for empty sockets (SPEC 12.2), so the order of reading does not change what is delivered"
+  },
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "constexpr int poll_timeout_ms = 10; => constexpr int poll_timeout_ms = 11;",
+   "reason": "how long an idle reader waits; no result depends on it"
+  },
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "constexpr int socket_buffer_size = 8 * 1024 * 1024; => constexpr int socket_buffer_size = 8 * 1024 * 1025;",
+   "reason": "the kernel caps the request at net.core.rmem_max (425,984 bytes after doubling in the image), so any request above that gives the same buffer"
+  },
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "constexpr int socket_buffer_size = 8 * 1024 * 1024; => constexpr int socket_buffer_size = 8 * 1025 * 1024;",
+   "reason": "the kernel caps the request at net.core.rmem_max (425,984 bytes after doubling in the image), so any request above that gives the same buffer"
+  },
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "constexpr int socket_buffer_size = 8 * 1024 * 1024; => constexpr int socket_buffer_size = 8 + 1024 * 1024;",
+   "reason": "the kernel caps the request at net.core.rmem_max (425,984 bytes after doubling in the image), so any request above that gives the same buffer"
+  },
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "constexpr int socket_buffer_size = 8 * 1024 * 1024; => constexpr int socket_buffer_size = 9 * 1024 * 1024;",
+   "reason": "the kernel caps the request at net.core.rmem_max (425,984 bytes after doubling in the image), so any request above that gives the same buffer"
+  },
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "constexpr std::size_t receive_buffer_size = 2048; => constexpr std::size_t receive_buffer_size = 2049;",
+   "reason": "the size of a buffer larger than any datagram that is accepted"
+  },
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "emit_(Batch{Batch::Kind::End, next_seq, 0, recv_ns, 0}); => emit_(Batch{Batch::Kind::End, next_seq, 1, recv_ns, 0});",
+   "reason": "the count of the end batch is not read: the end reply has count 0 by rule"
+  },
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "for (int i = 0; i < limit; ++i) { => for (int i = 0; i <= limit; ++i) {",
+   "reason": "a cap one larger: see datagrams_per_turn"
+  },
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "for (int i = 0; i < limit; ++i) { => for (int i = 1; i < limit; ++i) {",
+   "reason": "a cap one smaller: see datagrams_per_turn"
+  },
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "if (!make_address(config.if_addr, 0, if_address) || if_address.sin_addr.s_addr == INADDR_ANY) { => if (!make_address(config.if_addr, 1, if_address) || if_address.sin_addr.s_addr == INADDR_ANY) {",
+   "reason": "only the address of the interface goes into the membership, never its port"
+  },
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "if (!make_address(config.if_addr, 0, local)) { => if (!make_address(config.if_addr, 1, local)) {",
+   "reason": "SPEC 12.1 names no source port for replies; the image runs the tests as root, which may bind port 1 (elsewhere the bind fails and every test fails)"
+  },
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "if (::poll(polled.data(), polled.size(), poll_timeout_ms) < 0 && errno != EINTR) { => if (::poll(polled.data(), polled.size(), poll_timeout_ms) < 0 && errno == EINTR) {",
+   "reason": "poll on two valid sockets fails only with EINTR, and no test can interrupt the reader thread's poll"
+  },
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "if (errno == EAGAIN || errno == EWOULDBLOCK) { => if (errno != EAGAIN || errno == EWOULDBLOCK) {",
+   "reason": "EAGAIN and EWOULDBLOCK are the same number on Linux"
+  },
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "if (errno == EAGAIN || errno == EWOULDBLOCK) { => if (errno == EAGAIN && errno == EWOULDBLOCK) {",
+   "reason": "EAGAIN and EWOULDBLOCK are the same number on Linux"
+  },
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "if (errno == EAGAIN || errno == EWOULDBLOCK) { => if (errno == EAGAIN || errno != EWOULDBLOCK) {",
+   "reason": "EAGAIN and EWOULDBLOCK are the same number on Linux"
+  },
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "if (errno == EINTR) { => if (errno != EINTR) {",
+   "reason": "an empty socket is then asked again up to the cap before the turn goes on: more calls, the same datagrams; other errors cannot be made to happen"
+  },
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "if (fd_ >= 0) { => if (fd_ > 0) {",
+   "reason": "descriptor 0 is standard input, never a socket of the receiver"
+  },
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "if (fd_ >= 0) { => if (fd_ >= 1) {",
+   "reason": "descriptor 0 is standard input, never a socket of the receiver"
+  },
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "if (item->cmsg_level == SOL_SOCKET && item->cmsg_type == SO_RXQ_OVFL) { => if (item->cmsg_level == SOL_SOCKET || item->cmsg_type == SO_RXQ_OVFL) {",
+   "reason": "SO_RXQ_OVFL is the only control message the sockets ask for"
+  },
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "if (spin_us_ > 0) { => if (spin_us_ > 1) {",
+   "reason": "a busy wait of 1 microsecond is shorter than what a reply takes anyway"
+  },
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "if (spin_us_ > 0) { => if (spin_us_ >= 0) {",
+   "reason": "a busy wait of 0 microseconds ends at once"
+  },
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "int fd_ = -1; => int fd_ = -2;",
+   "reason": "any negative value means no socket"
+  },
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "out = {}; => ;",
+   "reason": "every caller passes a value-initialised address"
+  },
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "report_.error = errno_text(\"poll\"); => ;",
+   "reason": "poll on two valid sockets does not fail (see the line above)"
+  },
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "report_.error = errno_text(\"recvmsg\"); => ;",
+   "reason": "recvmsg on a valid non-blocking socket fails only with EAGAIN or EINTR here; no test can make it fail otherwise"
+  },
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "return ::poll(waiting.data(), waiting.size(), 0) == 0; => return ::poll(waiting.data(), waiting.size(), 1) == 0;",
+   "reason": "a wait of 1 ms when both sockets are empty changes when a tick comes, not what it finds"
+  },
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "return false; => return true;",
+   "reason": "at two places: after the end batch nothing follows (the reader closes the queue and the book thread stops), and recvmsg cannot be made to fail (see above)"
+  },
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "return fd_ >= 0; => return fd_ > 0;",
+   "reason": "descriptor 0 is standard input, never a new socket"
+  },
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "return fd_ >= 0; => return fd_ >= 1;",
+   "reason": "descriptor 0 is standard input, never a new socket"
+  },
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "std::size_t length = 0; => std::size_t length = 1;",
+   "reason": "every batch sets all its fields when it is made"
+  },
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "std::uint32_t total = 0; => std::uint32_t total = 1;",
+   "reason": "memcpy writes it before it is read"
+  },
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "std::uint64_t count = 0; => std::uint64_t count = 1;",
+   "reason": "every batch sets all its fields when it is made"
+  },
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "std::uint64_t first_seq = 0; => std::uint64_t first_seq = 1;",
+   "reason": "every batch sets all its fields when it is made"
+  },
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "std::uint64_t recv_ns = 0; => std::uint64_t recv_ns = 1;",
+   "reason": "at two places: every batch sets all its fields when it is made, and the sink's time is set before every call into it"
+  },
+  {
+   "file": "core/src/receiver.cpp",
+   "edit": "while (now_ns() < until) { => while (now_ns() <= until) {",
+   "reason": "one nanosecond"
+  }
+ ]
+}
