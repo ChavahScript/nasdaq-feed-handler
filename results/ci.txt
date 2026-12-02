@@ -95,6 +95,8 @@ printed:
   tsan-arm (ctest --preset linux-tsan -L threads --no-tests=error): 100% tests passed out of 6
   tsan-arm (ctest --preset linux-tsan -R '^test_receiver/' --no-tests=error): 100% tests passed out of 14
   e2e: 7 of 7 cases pass with the GCC build and 7 of 7 with the TSan build
+run 46790706836, commit c1f5dde058d5d674fb285a41f04a85b0d5478b68, push, success, 14 jobs: unit tests 185 with GCC, Clang, and Clang with ASan and UBSan;
+  receiver tests 14 under TSan on x86-64 and arm64; Java 89; 2,000 flows, no difference; planted bugs 24/24; fuzz smoke 61 s per target
 earlier runs:
   46749907615, commit c0f24adc1ea0949ab6e49aaa078e6e79011c4fd4, push, success, 14 jobs
   46748324831, commit a66264989256133eb77d69d822070aeda507e1fa, push, cancelled: the next push stopped the differential job after 8m40s; the other 13 jobs had passed
