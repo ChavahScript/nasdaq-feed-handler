@@ -1,0 +1,17 @@
+# name | file under rust/ | one perl substitution (applied with -0, so \n and /m work)
+mix_last_shift|irr-core/src/mix.rs|s/z3 >> 31/z3 >> 30/
+mix_first_constant|irr-core/src/mix.rs|s/0x9E37_79B9_7F4A_7C15/0x9E37_79B9_7F4A_7C14/
+locate_shift|irr-core/src/mix.rs|s/\(locate as u64\) << 8\)/(locate as u64) << 9)/
+side_in_order_hash|irr-core/src/mix.rs|s/\| side as u64;/| (side as u64 ^ 1);/
+level_count_in_v|irr-core/src/mix.rs|s/\^ orders\)/^ (orders + 1))/
+level_total_in_v|irr-core/src/mix.rs|s/\^ shares\) \^ orders/^ (shares + 1)) ^ orders/
+last_share_keeps_order|irr-core/src/book.rs|s/if shares == order.shares \{/if shares == order.shares && order.price == 0 {/
+execution_with_price_ignored|irr-core/src/book.rs|s/^\s*\| Event::OrderExecutedWithPrice \{ h, reference, shares, \.\. \}\n//m
+delete_ignored|irr-core/src/book.rs|s/Event::OrderDelete \{ h, reference \} => \{/Event::OrderDelete { h, reference } if h.locate == 0 => {/
+replace_keeps_old_shares|irr-core/src/book.rs|s/Order \{ price, shares, \.\.old \}/Order { price, ..old }/
+replace_keeps_old_price|irr-core/src/book.rs|s/Order \{ price, shares, \.\.old \}/Order { shares, ..old }/
+replace_flips_side|irr-core/src/book.rs|s/Order \{ price, shares, \.\.old \}/Order { price, shares, side: if old.side == Side::Buy { Side::Sell } else { Side::Buy }, ..old }/
+partial_cancel_keeps_level_total|irr-core/src/book.rs|s/level.shares -= u64::from\(shares\);/level.shares -= 0;/
+add_to_wrong_locate|irr-core/src/book.rs|s/Order \{ locate: h.locate, side, price, shares \}/Order { locate: h.locate ^ 1, side, price, shares }/
+level_not_removed_when_empty|irr-core/src/book.rs|s/if level.orders == 0 \{\n(\s*)side.remove\(&order.price\);/if level.orders == 0 \&\& false {\n$1side.remove(&order.price);/
+k_skips_one_type|irr-core/src/book.rs|s/self.k = mix64\(self.k \^ self.h\);/if msg.first() != Some(&b'N') { self.k = mix64(self.k ^ self.h); }/

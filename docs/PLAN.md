@@ -76,6 +76,8 @@ True at stop line 3: the first sentence of the README. Not true: embedded, firmw
 
 After the release: the third-party book (O4), one line in the results.
 
+Added after the stop line: a third book in Rust, written from the specification (SPEC 8.1), compared with both others over the whole day (`scripts/rust_book.sh`, [rust-book](../results/rust-book.json)).
+
 ## 6. M4 and M5: designed, not built
 
 | Part | Design | What would make it done |

@@ -18,6 +18,7 @@ A role is a separate session with its own brief. A brief names the sections to i
 | Decoder, arbiter, queue, receiver | SPEC | `core/` (the rest), `apps/irr_recv`, `apps/irr_echo` | `tests/` | one session |
 | Replay core, sender, replay tools, test network | SPEC | `replay/`, `apps/irr_send`, `tools/`, `scripts/e2e_netns.sh` | | one session. `tools/predict_faults.py` was committed before `replay/` existed |
 | Second book | SPEC, Nasdaq PDFs, Java API | `java/` | `core/`, all C++ | one session for the book and its tests; the tests were committed five minutes before the book |
+| Third book (Rust), after the stop line | SPEC, DATA, the vectors of TESTING | `rust/`, `scripts/rust_*.sh`, its tests | `core/src/irr_book.cpp` and its headers, `java/`, and the tests of both, until the Rust book had finished and its first whole-day comparison had run; none was opened afterwards either, because the comparison agreed | one session wrote the book and its tests (no separate test writer): the answer keys were the vectors printed in the documents and the committed results of the other two books. [LOG.md](../LOG.md) lists what the session read |
 | Acceptance tests | SPEC, TESTING, published interfaces | `tests/`, `fuzz/`, CI | the code under test | one session, at the same time as the code. Because it could not read the code it could not write the patches of the book's planted bugs |
 | Integration and adversarial review | everything | patches, tests, fixes, whole-day runs, documents | | one session, after the five above had finished. It is the first one that saw all sides |
 | Final review: code | everything | tests that fail first, then fixes | | one session on the evening of Dec 1, after integration; its findings are in [LOG.md](../LOG.md) |
@@ -156,6 +157,9 @@ Every number above has a file in [../results/](../results/) and a command that w
 | `mutants-receiver.json` | `scripts/linux.sh bash -c 'git config --global --add safe.directory /src && python3 tools/mutants.py --only core/src/receiver.cpp --out results/mutants-receiver.json'` | Docker, about 15 minutes |
 | `fuzz.json` | `scripts/fuzz.sh --seconds 7200 --targets itch,book` | two hours |
 | `day-offline.json` | `scripts/whole_day.sh` | the data file |
+| `rust-book.json` | `scripts/rust_book.sh` | the data file, the Java and mac-release builds, cargo |
+| `rust-mutants.json` | `scripts/rust_mutants.sh` | the data file, the Java build, cargo |
+| `rust-tests.txt` | `scripts/rust_check.sh --table results/rust-tests.txt` | cargo |
 | `referee.txt` | `scripts/referee_controls.sh --table results/referee.txt` | the data file |
 | `day-net.json` | `scripts/whole_day_net.sh --long` | the data file, Docker |
 | `ci.txt` | `gh run view 46784217553 --json headSha,conclusion,event,jobs` and `gh run view 46784217553 --log` | read access to the repository's Actions |

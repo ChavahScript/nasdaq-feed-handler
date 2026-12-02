@@ -1,0 +1,25 @@
+[package]
+name = "irr-book"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "BinaryFILE reader and command line around irr-core, same lines and hash log as the other books"
+
+[lib]
+name = "irr_book"
+
+[[bin]]
+name = "irr_book_rs"
+path = "src/main.rs"
+
+[[bin]]
+name = "hashcmp"
+path = "src/bin/hashcmp.rs"
+
+[dependencies]
+irr-core = { path = "../irr-core" }
+
+[lints]
+workspace = true

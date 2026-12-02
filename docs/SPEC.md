@@ -684,6 +684,20 @@ javac --release 21 -Xlint:all -Werror -d build/java $(find java/src -name '*.jav
 
 Invariants: those of 7.5 except the queue order inside a level, which the Java book does not need.
 
+### 8.1 Third book in Rust (added Dec 1, 2026)
+
+A third implementation of sections 4 to 7, in `rust/` (Cargo workspace, no `unsafe`, no dependency). It reads the same BinaryFILE input as the Java book, takes the same arguments (`--hashlog`, `--limit`, `--checkpoint`, `--check-every`), prints the lines of 7.7 without the referee line, writes the hash log of 6.7 and returns the exit codes of section 15.
+
+| Path | Job |
+|---|---|
+| `rust/irr-core/src/mix.rs` | mix64 and the contribution formulas |
+| `rust/irr-core/src/itch.rs` | lengths and parser of section 5 |
+| `rust/irr-core/src/book.rs` | rules of 7.3, H, K, V, counters, invariants of 7.5 |
+| `rust/irr-book/src/reader.rs`, `lib.rs`, `main.rs` | BinaryFILE records (section 3), arguments, loop, hash log, the lines of 7.7 |
+| `rust/irr-book/src/bin/hashcmp.rs` | compares two hash logs record by record |
+
+Written from sections 3 to 8 of this file and from DATA, without reading any C++ or Java file of this project. It does not keep the order of the orders inside a level, so it has no `queue()` and no referee counters (7.6); H, K and V do not depend on that order. Programs: `irr_book_rs` and `hashcmp`. Commands: `scripts/rust_check.sh` (format, lint, tests), `scripts/rust_book.sh` (the whole day against both other books), `scripts/rust_mutants.sh`.
+
 ## 9. MoldUDP64 packets and decoder
 
 Source: [MoldUDP64 V 1.00](https://www.nasdaqtrader.com/content/technicalsupport/specifications/dataproducts/moldudp64.pdf) (6 pages, last log entry Aug 2, 2024, "Updated formatting").

@@ -53,6 +53,7 @@ GitHub Actions on a pinned image, `ubuntu-26.04` (on Nov 30, 2026 it holds GCC 1
 | `replay-c` | GCC and Clang, C11 | C tests, ASan and UBSan | M2 |
 | `e2e` | GCC 15 | T2.40, then T3.36 (passwordless sudo is available on the runner) | M2 |
 | `java` | JDK 21 | `javac -Xlint:all -Werror`, JUnit | M3 |
+| `rust` | rustc 1.100.0 | `cargo build`, `cargo test`, `cargo clippy -D warnings`, `cargo fmt --check` on `rust/` | after M3 |
 | `differential` | both | T3.28 to T3.30 | M3 |
 | `firmware` | `gcc-arm-none-eabi` from Ubuntu | cross-compile, print sizes | M4, designed, not built |
 
@@ -292,6 +293,8 @@ Points to note: message 12 removes order 1001 by execution, with no delete. Mess
 | T3.38 `local` | the whole day over UDP, window 64, disjoint loss, seed 42 | hash log identical to Java's; zero gaps |
 | T3.39 `local` | the same, independent loss | the missing sequence numbers equal the prediction; flag bit 0 in every reply after the first gap; no hash compared after it by the sender; exit code 5 from both programs; the receiver's hash log and reject count equal those of the Java book that reads the file without the messages predicted missing (`tools/predict_faults.py --survivors`) |
 | T3.40 `local` | the outside checks O2 and O3 of section 9 (O4 comes after the release) | numbers recorded; differences explained |
+
+The Rust book (SPEC 8.1) has its own tests in `rust/irr-core/tests/spec_vectors.rs` and `rust/irr-book/tests/cli.rs`, run by `scripts/rust_check.sh`. Expected values are the ones printed in SPEC 5.4, 6 and 7.7 and in sections 5 and 6 of this file; the G1 rows are transcribed into `rust/irr-core/tests/data/g1_data.rs`. They cover the cases of T3.01 to T3.05, T3.06 to T3.10, T3.13 to T3.17 (without queue order) and T3.19, and `hashcmp`. The whole day against both other books is `scripts/rust_book.sh`; one-edit mutants of the Rust book on the first 3,000,000 messages are `scripts/rust_mutants.sh`.
 
 Order-of-checks cases (T3.10, T3.24). Live orders before the message are in brackets; all have locate 7 and 100 shares. These were run through both scratch books.
 

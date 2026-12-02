@@ -159,6 +159,20 @@ jobs:
       - run: scripts/java_build.sh
       - run: scripts/java_test.sh
 
+  rust:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.100.0 --profile minimal --component clippy,rustfmt --no-self-update
+      - run: rustup default 1.100.0
+      - run: cargo build --manifest-path rust/Cargo.toml --workspace --locked
+      - run: cargo test --manifest-path rust/Cargo.toml --workspace --locked
+      - run: cargo clippy --manifest-path rust/Cargo.toml --workspace --all-targets --locked -- -D warnings
+      - run: cargo fmt --manifest-path rust/Cargo.toml --all --check
+
   differential:
     runs-on: ubuntu-26.04
     timeout-minutes: 45
