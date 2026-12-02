@@ -1,0 +1,76 @@
+# GitHub Actions runs of .github/workflows/ci.yml. Summarised from `gh run view 46784217553 --json headSha,conclusion,event,jobs`
+# and from the lines of `gh run view 46784217553 --log` that print test counts, end-to-end cases, flows, planted bugs, fuzz runs,
+# runner images and compilers. The earlier runs from `gh run list` and `gh run view <id>`.
+# Runners: GitHub-hosted ubuntu-26.04 (x86-64) and, for tsan-arm, ubuntu-26.04-arm. The recorded day is never downloaded in CI.
+run 46784217553, commit 96d703986ff19bc7952432aa251cd6e780fe8245, push, success, 14 jobs
+  success  asan-ubsan
+  success  clang
+  success  differential
+  success  e2e
+  success  fuzz-smoke (arbiter)
+  success  fuzz-smoke (book)
+  success  fuzz-smoke (itch)
+  success  fuzz-smoke (mold)
+  success  gcc
+  success  java
+  success  replay-c (clang, linux-asan, -DCMAKE_C_COMPILER=clang-22 -DCMAKE_CXX_COMPILER=clang++-22)
+  success  replay-c (gcc, linux-gcc)
+  success  tsan
+  success  tsan-arm
+printed:
+  asan-ubsan: 100% tests passed out of 170
+  asan-ubsan: Image: ubuntu-26.04
+  asan-ubsan: The CXX compiler identification is Clang 22.1.2
+  clang: 100% tests passed out of 170
+  clang: Image: ubuntu-26.04
+  clang: The CXX compiler identification is Clang 22.1.2
+  differential: Image: ubuntu-26.04
+  differential: The CXX compiler identification is GNU 15.2.0
+  differential: all 24/24 caught at the listed place, commit 96d7039, preset linux-gcc
+  differential: hostile: 1000 flows of 5000 messages, seeds 1 to 1000: no difference
+  differential: valid: 1000 flows of 5000 messages, seeds 1 to 1000: no difference
+  e2e: Image: ubuntu-26.04
+  e2e: The CXX compiler identification is Clang 22.1.2
+  e2e: The CXX compiler identification is GNU 15.2.0
+  e2e: pass T2.40 SIGINT in the middle
+  e2e: pass T2.40 bad datagrams mixed in
+  e2e: pass T2.40 disjoint, seed 42
+  e2e: pass T2.40 independent, seed 42
+  e2e: pass T2.40 lossless
+  e2e: pass T3.36 book, disjoint, seed 42
+  e2e: pass book, independent, seed 42
+  fuzz-smoke (arbiter): Done 912296 runs in 61 second(s)
+  fuzz-smoke (arbiter): Image: ubuntu-26.04
+  fuzz-smoke (arbiter): The CXX compiler identification is Clang 22.1.2
+  fuzz-smoke (book): Done 1274241 runs in 61 second(s)
+  fuzz-smoke (book): Image: ubuntu-26.04
+  fuzz-smoke (book): The CXX compiler identification is Clang 22.1.2
+  fuzz-smoke (itch): Done 14942225 runs in 61 second(s)
+  fuzz-smoke (itch): Image: ubuntu-26.04
+  fuzz-smoke (itch): The CXX compiler identification is Clang 22.1.2
+  fuzz-smoke (mold): Done 39207489 runs in 61 second(s)
+  fuzz-smoke (mold): Image: ubuntu-26.04
+  fuzz-smoke (mold): The CXX compiler identification is Clang 22.1.2
+  gcc: 100% tests passed out of 170
+  gcc: Image: ubuntu-26.04
+  gcc: The CXX compiler identification is GNU 15.2.0
+  java: 0 tests failed
+  java: 89 tests successful
+  java: Image: ubuntu-26.04
+  replay-c (clang, linux-asan): 100% tests passed out of 37
+  replay-c (clang, linux-asan): Image: ubuntu-26.04
+  replay-c (clang, linux-asan): The CXX compiler identification is Clang 22.1.2
+  replay-c (gcc, linux-gcc): 100% tests passed out of 37
+  replay-c (gcc, linux-gcc): Image: ubuntu-26.04
+  replay-c (gcc, linux-gcc): The CXX compiler identification is GNU 15.2.0
+  tsan-arm: 100% tests passed out of 6
+  tsan-arm: Image: ubuntu-26.04-arm
+  tsan-arm: The CXX compiler identification is Clang 22.1.2
+  tsan: 100% tests passed out of 1
+  tsan: 100% tests passed out of 6
+  tsan: Image: ubuntu-26.04
+  tsan: T2.28: the planted race was reported, exit code 66
+  tsan: The CXX compiler identification is Clang 22.1.2
+earlier runs:
+  46749907615, commit c0f24adc1ea0949ab6e49aaa078e6e79011c4fd4, push, success, 14 jobs
+  46748324831, commit a66264989256133eb77d69d822070aeda507e1fa, push, cancelled: the next push stopped the differential job after 8m40s; the other 13 jobs had passed
