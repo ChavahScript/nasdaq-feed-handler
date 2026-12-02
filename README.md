@@ -116,7 +116,7 @@ One historical Nasdaq BX day (Dec 30, 2019) from Nasdaq's public sample files; t
 | CI jobs on GitHub Actions; failed. Unit tests with GCC 15.2, Clang 22.1, Clang 22.1 with ASan and UBSan; Java; synthetic flows; planted bugs; end-to-end cases with GCC and TSan builds | 14; 0. 170, 170, 170; 89; 2,000; 24 of 24; 7 and 7 | `.github/workflows/ci.yml`, run 46784217553 on `96d7039` | [ci](results/ci.txt) |
 | Latency of any kind | [X] | needs the board and a Linux machine with a wired port |  |
 
-Machine: Apple M5, 10 cores, 16 GB, macOS 26.2 ([env-mac](results/env-mac.json)); the network runs in Ubuntu 26.04.1 LTS in a container on it, 6.12.76-linuxkit, GCC 15.2 ([env-linux](results/env-linux.json)); CI on GitHub's `ubuntu-26.04` and `ubuntu-26.04-arm` runners ([ci](results/ci.txt)). Commits: offline `22476d2`, network `e62bc9c`, fuzzing `a662649`, mutants `584c18e`; `core/`, `replay/` and `java/src/` are the same files in the first two.
+Machine: Apple M5, 10 cores, 16 GB, macOS 26.2 ([env-mac](results/env-mac.json)); the network runs in Ubuntu 26.04.1 LTS in a container on it, 6.12.76-linuxkit, GCC 15.2 ([env-linux](results/env-linux.json)); CI on GitHub's `ubuntu-26.04` and `ubuntu-26.04-arm` runners ([ci](results/ci.txt)). Commits: offline `22476d2`, network `e62bc9c`, fuzzing `a662649`, mutants `584c18e`; `core/`, `replay/` and `java/src/` are the same files in the first two. The receiver changed after them (`1ead37f`: under overload a gap could time out while its packet waited in the other socket); the network runs were not repeated, and the fault did not occur in them (`late` is 0 in every run of [day-net](results/day-net.json)).
 
 ## Repository map
 
