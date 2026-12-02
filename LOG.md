@@ -122,3 +122,33 @@ FAULT  2026-12-01  found by test_receiver T2.53 (written for it; failed 3 runs o
        fixed in the commit that adds T2.53: tick only when a poll with timeout 0 finds both sockets empty (SPEC 12.2 changed, reason there)
        test added: T2.53
 ```
+
+### 2026-12-01  review of claims, reproducibility and presentation (after M3)
+
+Changed: documents only, and `results/ci.txt`. No code. The session had not seen the work being made; it read the repository and the CI logs, cloned commit `96d7039` into an empty folder and followed the README from there.
+
+Ran (command -> last line of output), in the fresh clone of `96d7039` on the Mac of [env-mac](results/env-mac.json):
+
+| Command | Result |
+|---|---|
+| `cmake --preset mac-debug && cmake --build --preset mac-debug -j4 && ctest --preset mac-debug -j4` | 100% tests passed out of 174, no warning |
+| `scripts/java_build.sh && scripts/java_test.sh` | 89 tests successful, 0 failed |
+| `tests/differential.sh --kind hostile --last 100 --build build/mac-release` | 100 flows of 5000 messages, seeds 1 to 100: no difference |
+| `scripts/planted.sh` | all 24/24 caught at the listed place |
+| `scripts/linux.sh --privileged scripts/e2e_netns.sh --suite --seed 42` (after the linux-gcc build in the image) | 7 cases pass; every packet count, loss count and hash equal to the first block of `results/e2e-suites.txt` |
+| `python3 tools/fetch_data.py --check-only` (the data file copied in) | size, gzip CRC, SHA-256, uncompressed bytes and first record ok |
+| `scripts/whole_day.sh` | exit 0; `results/day-offline.json` differs from the committed one only in the commit and the seconds of each step |
+| `scripts/referee_controls.sh --table <scratch file>` | exit 0; equal to `results/referee.txt` line by line |
+| mac-debug `ctest` and `scripts/java_test.sh` at `a662649` | 162 of 162 and 84 of 84, as the entry above says |
+| `uv run --no-project --python 3.13 tools/mutants.py --list` | 810 mutants; the 31 survivor texts of `results/mutants.json` occur 35 times |
+| `uv run --no-project --python 3.13 python tools/loc.py` | the counts of SPEC 1 |
+
+Numbers recounted by scratch programs that are not in this repository, against DATA.md section 1: 196,034 whole messages in the first 2,097,152 compressed bytes; the counts by type and by market category; 34 test issues; highest locate 8,906; last timestamp 09:20:16.681325010; no timestamp going backwards; the six system events of the day; 2,709 of 1,741,672 replacements at the same price. All equal. A search of the day for every 16-byte piece of the fuzz seeds and of `tests/data/g1.hex` found two, both inside G1's `R` message after its stock name (spaces, market `N`, round lot 100, `N`, `C`, `Z `, `P`, `N`): common field values, not a copied message; the first 16 bytes of that message are not in the day.
+
+CI: three runs had already happened, although the entry above says nothing was pushed: 46748324831 on `a662649` (cancelled by the next push while `differential` ran; the other 13 jobs passed), 46749907615 on `c0f24ad` (14 of 14 green) and 46784217553 on `96d7039` (14 of 14 green). Summary in `results/ci.txt`.
+
+Found and fixed (documents): the README, PLAN and AGENT-WORKFLOW said that CI had not run; the README gave minimum compiler and Python versions that nothing had tried; `results/fuzz.json` names `scripts/fuzz.sh` at a commit before the script existed (the README now says that the runs used its flags and that the script read their logs); 35 surviving mutants in the README against 31 in `results/mutants.json` (31 distinct edits, one of them at five places; both are now given); AGENT-WORKFLOW gave the owner "reads everything" next to "no person has read the code", and read commit times as writing times; the README described H as "a hash of every live order". PLAN keeps the box for ASan and UBSan with GCC open: no preset builds the unit tests that way.
+
+Not checked: `scripts/whole_day_net.sh` in the fresh clone (another long run of this project was going on; at `96d7039` the code it runs is the same as at `4fc667e`, where the earlier fresh clone ran it; the receiver changed afterwards, in `1ead37f`, and the whole day has not run over the network since); `tools/mutants.py` and `scripts/fuzz.sh` (long runs); Cboe's file (not downloaded, so the twelve published figures were not read again); GCC 13, Clang 17 or Python 3.12.
+
+Open questions: none.
