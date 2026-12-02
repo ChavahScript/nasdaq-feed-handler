@@ -198,3 +198,11 @@ Found and fixed (documents): the README, PLAN and AGENT-WORKFLOW said that CI ha
 Not checked: `scripts/whole_day_net.sh` in the fresh clone (another long run of this project was going on; at `96d7039` the code it runs is the same as at `4fc667e`, where the earlier fresh clone ran it; the receiver changed afterwards, in `1ead37f`, and the whole day has not run over the network since); `tools/mutants.py` and `scripts/fuzz.sh` (long runs); Cboe's file (not downloaded, so the twelve published figures were not read again); GCC 13, Clang 17 or Python 3.12.
 
 Open questions: none.
+
+### 2026-12-02  network runs repeated after the receiver change (after M3)
+Changed: results/day-net-a645467.json added; README results note updated. No code changed.
+Ran (command -> last line of output): `scripts/whole_day_net.sh --out results/day-net-a645467.json` at `a645467` -> `pass independent, book, seed 43` (8 of 8 runs passed, exit 0).
+Numbers (value, command): seed 42 at 1% loss per line: 150,727 packets repaired from the other line (76,076 + 76,219 lost, 784 on both), 2,636 missing messages predicted and 2,636 reported, book hash f0bbadbd1f07fad6, as in results/day-net.json. Compared field by field with results/day-net.json (e62bc9c): losses, repairs, gap events, missing counts, book hashes and pass flags are identical in all 8 runs; only `arbiter.dup` (duplicates seen, timing-dependent) and run 4's datagram counts (by 1) differ.
+Found and fixed: nothing.
+Not checked: the 5% `--long` run (run 9 of results/day-net.json) was not repeated.
+Open questions: none.

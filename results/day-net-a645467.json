@@ -1,0 +1,545 @@
+{
+ "what": "one historical Nasdaq BX day (2019-12-30) from Nasdaq's public sample files, replayed with simulated loss between two Linux network namespaces; functional runs, nothing is timed",
+ "commit": "a645467a578c161475b2304f277eeee03ee00c1c",
+ "tree": "clean",
+ "host": "Darwin",
+ "command": "scripts/whole_day_net.sh",
+ "runs": [
+  {
+   "consumer": "count",
+   "mode": "lossless",
+   "seed": null,
+   "passed": true,
+   "problems": [],
+   "drop_ppm": [
+    0,
+    0
+   ],
+   "copy_ppm": [
+    0,
+    0
+   ],
+   "delay_ppm": [
+    0,
+    0
+   ],
+   "max_delay": 4,
+   "pace": "window:64",
+   "threads": "2",
+   "build": "linux-release",
+   "packets": 237761,
+   "messages": 1000000,
+   "lost_on_a": 0,
+   "lost_on_b": 0,
+   "lost_on_both_predicted": 0,
+   "repaired_from_the_other_line": 0,
+   "gap_events": 0,
+   "missing_messages_predicted": 0,
+   "missing_messages_reported": 0,
+   "missing_sets_equal": true,
+   "kernel_drops": [
+    0,
+    0
+   ],
+   "delivered": 1000000,
+   "rejects": 0,
+   "final_F": "1e09fd1ee0e2f7eb",
+   "live": 0,
+   "replies": {
+    "matched": 237761,
+    "hash_ok": 0,
+    "hash_bad": 0,
+    "hash_skipped": 237761,
+    "no_reply": 0,
+    "unknown_reply": 0
+   },
+   "hash_log_equals_java": null,
+   "F_equals_count_types": true,
+   "messages_compared_with_java_on_survivors": null,
+   "arbiter": {
+    "dup": 237735,
+    "partial": 0,
+    "pending_superseded": 0,
+    "late": 0,
+    "overflow": 0
+   },
+   "datagrams": [
+    237762,
+    237762
+   ],
+   "queue": {
+    "full_waits": 0,
+    "high_water": 64
+   }
+  },
+  {
+   "consumer": "count",
+   "mode": "disjoint",
+   "seed": 42,
+   "passed": true,
+   "problems": [],
+   "drop_ppm": [
+    10000,
+    10000
+   ],
+   "copy_ppm": [
+    5000,
+    5000
+   ],
+   "delay_ppm": [
+    5000,
+    5000
+   ],
+   "max_delay": 4,
+   "pace": "window:64",
+   "threads": "2",
+   "build": "linux-release",
+   "packets": 237761,
+   "messages": 1000000,
+   "lost_on_a": 2400,
+   "lost_on_b": 2375,
+   "lost_on_both_predicted": 0,
+   "repaired_from_the_other_line": 4775,
+   "gap_events": 0,
+   "missing_messages_predicted": 0,
+   "missing_messages_reported": 0,
+   "missing_sets_equal": true,
+   "kernel_drops": [
+    0,
+    0
+   ],
+   "delivered": 1000000,
+   "rejects": 0,
+   "final_F": "1e09fd1ee0e2f7eb",
+   "live": 0,
+   "replies": {
+    "matched": 237761,
+    "hash_ok": 0,
+    "hash_bad": 0,
+    "hash_skipped": 237761,
+    "no_reply": 0,
+    "unknown_reply": 0
+   },
+   "hash_log_equals_java": null,
+   "F_equals_count_types": true,
+   "messages_compared_with_java_on_survivors": null,
+   "arbiter": {
+    "dup": 235420,
+    "partial": 0,
+    "pending_superseded": 0,
+    "late": 0,
+    "overflow": 0
+   },
+   "datagrams": [
+    236549,
+    236638
+   ],
+   "queue": {
+    "full_waits": 0,
+    "high_water": 64
+   }
+  },
+  {
+   "consumer": "count",
+   "mode": "independent",
+   "seed": 42,
+   "passed": true,
+   "problems": [],
+   "drop_ppm": [
+    10000,
+    10000
+   ],
+   "copy_ppm": [
+    5000,
+    5000
+   ],
+   "delay_ppm": [
+    5000,
+    5000
+   ],
+   "max_delay": 4,
+   "pace": "window:64",
+   "threads": "2",
+   "build": "linux-release",
+   "packets": 237761,
+   "messages": 1000000,
+   "lost_on_a": 2400,
+   "lost_on_b": 2401,
+   "lost_on_both_predicted": 26,
+   "repaired_from_the_other_line": 4749,
+   "gap_events": 26,
+   "missing_messages_predicted": 155,
+   "missing_messages_reported": 155,
+   "missing_sets_equal": true,
+   "kernel_drops": [
+    0,
+    0
+   ],
+   "delivered": 999845,
+   "rejects": 0,
+   "final_F": "485bccc3f84a0f2e",
+   "live": 0,
+   "replies": {
+    "matched": 237735,
+    "hash_ok": 0,
+    "hash_bad": 0,
+    "hash_skipped": 237735,
+    "no_reply": 26,
+    "unknown_reply": 0
+   },
+   "hash_log_equals_java": null,
+   "F_equals_count_types": null,
+   "messages_compared_with_java_on_survivors": null,
+   "arbiter": {
+    "dup": 235423,
+    "partial": 0,
+    "pending_superseded": 0,
+    "late": 0,
+    "overflow": 0
+   },
+   "datagrams": [
+    236549,
+    236612
+   ],
+   "queue": {
+    "full_waits": 0,
+    "high_water": 64
+   }
+  },
+  {
+   "consumer": "book",
+   "mode": "lossless",
+   "seed": null,
+   "passed": true,
+   "problems": [],
+   "drop_ppm": [
+    0,
+    0
+   ],
+   "copy_ppm": [
+    0,
+    0
+   ],
+   "delay_ppm": [
+    0,
+    0
+   ],
+   "max_delay": 4,
+   "pace": "window:64",
+   "threads": "2",
+   "build": "linux-release",
+   "packets": 7628503,
+   "messages": 29156757,
+   "lost_on_a": 0,
+   "lost_on_b": 0,
+   "lost_on_both_predicted": 0,
+   "repaired_from_the_other_line": 0,
+   "gap_events": 0,
+   "missing_messages_predicted": 0,
+   "missing_messages_reported": 0,
+   "missing_sets_equal": true,
+   "kernel_drops": [
+    0,
+    0
+   ],
+   "delivered": 29156757,
+   "rejects": 0,
+   "final_H": "0000000000000000",
+   "live": 0,
+   "replies": {
+    "matched": 7628503,
+    "hash_ok": 7628503,
+    "hash_bad": 0,
+    "hash_skipped": 0,
+    "no_reply": 0,
+    "unknown_reply": 0
+   },
+   "hash_log_equals_java": true,
+   "F_equals_count_types": null,
+   "messages_compared_with_java_on_survivors": null,
+   "arbiter": {
+    "dup": 7628503,
+    "partial": 0,
+    "pending_superseded": 0,
+    "late": 0,
+    "overflow": 0
+   },
+   "datagrams": [
+    7628504,
+    7628504
+   ],
+   "queue": {
+    "full_waits": 0,
+    "high_water": 64
+   }
+  },
+  {
+   "consumer": "book",
+   "mode": "disjoint",
+   "seed": 42,
+   "passed": true,
+   "problems": [],
+   "drop_ppm": [
+    10000,
+    10000
+   ],
+   "copy_ppm": [
+    5000,
+    5000
+   ],
+   "delay_ppm": [
+    5000,
+    5000
+   ],
+   "max_delay": 4,
+   "pace": "window:64",
+   "threads": "2",
+   "build": "linux-release",
+   "packets": 7628503,
+   "messages": 29156757,
+   "lost_on_a": 76076,
+   "lost_on_b": 75435,
+   "lost_on_both_predicted": 0,
+   "repaired_from_the_other_line": 151511,
+   "gap_events": 0,
+   "missing_messages_predicted": 0,
+   "missing_messages_reported": 0,
+   "missing_sets_equal": true,
+   "kernel_drops": [
+    0,
+    0
+   ],
+   "delivered": 29156757,
+   "rejects": 0,
+   "final_H": "0000000000000000",
+   "live": 0,
+   "replies": {
+    "matched": 7628503,
+    "hash_ok": 7628503,
+    "hash_bad": 0,
+    "hash_skipped": 0,
+    "no_reply": 0,
+    "unknown_reply": 0
+   },
+   "hash_log_equals_java": true,
+   "F_equals_count_types": null,
+   "messages_compared_with_java_on_survivors": null,
+   "arbiter": {
+    "dup": 7552759,
+    "partial": 0,
+    "pending_superseded": 0,
+    "late": 0,
+    "overflow": 0
+   },
+   "datagrams": [
+    7590388,
+    7590876
+   ],
+   "queue": {
+    "full_waits": 0,
+    "high_water": 64
+   }
+  },
+  {
+   "consumer": "book",
+   "mode": "disjoint",
+   "seed": 43,
+   "passed": true,
+   "problems": [],
+   "drop_ppm": [
+    10000,
+    10000
+   ],
+   "copy_ppm": [
+    5000,
+    5000
+   ],
+   "delay_ppm": [
+    5000,
+    5000
+   ],
+   "max_delay": 4,
+   "pace": "window:64",
+   "threads": "2",
+   "build": "linux-release",
+   "packets": 7628503,
+   "messages": 29156757,
+   "lost_on_a": 76260,
+   "lost_on_b": 75288,
+   "lost_on_both_predicted": 0,
+   "repaired_from_the_other_line": 151548,
+   "gap_events": 0,
+   "missing_messages_predicted": 0,
+   "missing_messages_reported": 0,
+   "missing_sets_equal": true,
+   "kernel_drops": [
+    0,
+    0
+   ],
+   "delivered": 29156757,
+   "rejects": 0,
+   "final_H": "0000000000000000",
+   "live": 0,
+   "replies": {
+    "matched": 7628503,
+    "hash_ok": 7628503,
+    "hash_bad": 0,
+    "hash_skipped": 0,
+    "no_reply": 0,
+    "unknown_reply": 0
+   },
+   "hash_log_equals_java": true,
+   "F_equals_count_types": null,
+   "messages_compared_with_java_on_survivors": null,
+   "arbiter": {
+    "dup": 7552826,
+    "partial": 0,
+    "pending_superseded": 0,
+    "late": 0,
+    "overflow": 0
+   },
+   "datagrams": [
+    7590211,
+    7591120
+   ],
+   "queue": {
+    "full_waits": 0,
+    "high_water": 64
+   }
+  },
+  {
+   "consumer": "book",
+   "mode": "independent",
+   "seed": 42,
+   "passed": true,
+   "problems": [],
+   "drop_ppm": [
+    10000,
+    10000
+   ],
+   "copy_ppm": [
+    5000,
+    5000
+   ],
+   "delay_ppm": [
+    5000,
+    5000
+   ],
+   "max_delay": 4,
+   "pace": "window:64",
+   "threads": "2",
+   "build": "linux-release",
+   "packets": 7628503,
+   "messages": 29156757,
+   "lost_on_a": 76076,
+   "lost_on_b": 76219,
+   "lost_on_both_predicted": 784,
+   "repaired_from_the_other_line": 150727,
+   "gap_events": 784,
+   "missing_messages_predicted": 2636,
+   "missing_messages_reported": 2636,
+   "missing_sets_equal": true,
+   "kernel_drops": [
+    0,
+    0
+   ],
+   "delivered": 29154121,
+   "rejects": 72137,
+   "final_H": "f0bbadbd1f07fad6",
+   "live": 1148,
+   "replies": {
+    "matched": 7627719,
+    "hash_ok": 21884,
+    "hash_bad": 0,
+    "hash_skipped": 7605835,
+    "no_reply": 784,
+    "unknown_reply": 0
+   },
+   "hash_log_equals_java": null,
+   "F_equals_count_types": null,
+   "messages_compared_with_java_on_survivors": 29154121,
+   "arbiter": {
+    "dup": 7552756,
+    "partial": 0,
+    "pending_superseded": 0,
+    "late": 0,
+    "overflow": 0
+   },
+   "datagrams": [
+    7590388,
+    7590089
+   ],
+   "queue": {
+    "full_waits": 0,
+    "high_water": 64
+   }
+  },
+  {
+   "consumer": "book",
+   "mode": "independent",
+   "seed": 43,
+   "passed": true,
+   "problems": [],
+   "drop_ppm": [
+    10000,
+    10000
+   ],
+   "copy_ppm": [
+    5000,
+    5000
+   ],
+   "delay_ppm": [
+    5000,
+    5000
+   ],
+   "max_delay": 4,
+   "pace": "window:64",
+   "threads": "2",
+   "build": "linux-release",
+   "packets": 7628503,
+   "messages": 29156757,
+   "lost_on_a": 76260,
+   "lost_on_b": 76025,
+   "lost_on_both_predicted": 737,
+   "repaired_from_the_other_line": 150811,
+   "gap_events": 737,
+   "missing_messages_predicted": 2673,
+   "missing_messages_reported": 2673,
+   "missing_sets_equal": true,
+   "kernel_drops": [
+    0,
+    0
+   ],
+   "delivered": 29154084,
+   "rejects": 58744,
+   "final_H": "ffccc2e26339385b",
+   "live": 1131,
+   "replies": {
+    "matched": 7627766,
+    "hash_ok": 18141,
+    "hash_bad": 0,
+    "hash_skipped": 7609625,
+    "no_reply": 737,
+    "unknown_reply": 0
+   },
+   "hash_log_equals_java": null,
+   "F_equals_count_types": null,
+   "messages_compared_with_java_on_survivors": 29154084,
+   "arbiter": {
+    "dup": 7552822,
+    "partial": 0,
+    "pending_superseded": 0,
+    "late": 0,
+    "overflow": 0
+   },
+   "datagrams": [
+    7590211,
+    7590379
+   ],
+   "queue": {
+    "full_waits": 0,
+    "high_water": 64
+   }
+  }
+ ]
+}
