@@ -2,7 +2,7 @@
 
 A C++20 order book that consumes one recorded Nasdaq BX day over UDP multicast on Linux, through two lossy lines, and agrees after every message with a second book written separately in Java 21.
 
-**Status, Dec 1, 2026: built and run on one Mac and in a Linux container on it.** 29,156,757 messages, 0 mismatches, offline and over the network with loss. CI ([.github/workflows/ci.yml](.github/workflows/ci.yml), 14 jobs on GitHub's x86-64 and arm64 Linux runners) passed on commit `96d7039` ([results/ci.txt](results/ci.txt)); it never sees the recorded day. Nothing is timed. The state of each part is in [docs/PLAN.md](docs/PLAN.md); the engineering log is [LOG.md](LOG.md).
+**Status, Dec 1, 2026: built and run on one Mac and in a Linux container on it.** 29,156,757 messages, 0 mismatches, offline and over the network with loss. CI ([.github/workflows/ci.yml](.github/workflows/ci.yml), 14 jobs on GitHub's x86-64 and arm64 Linux runners) passed on commit `96d7039`, and again on `df741c2` after the receiver fixes of the final review ([results/ci.txt](results/ci.txt)); it never sees the recorded day. Nothing is timed. The state of each part is in [docs/PLAN.md](docs/PLAN.md); the engineering log is [LOG.md](LOG.md).
 
 ## Why it exists
 

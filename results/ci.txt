@@ -1,5 +1,5 @@
-# GitHub Actions runs of .github/workflows/ci.yml. Summarised from `gh run view 46784217553 --json headSha,conclusion,event,jobs`
-# and from the lines of `gh run view 46784217553 --log` that print test counts, end-to-end cases, flows, planted bugs, fuzz runs,
+# GitHub Actions runs of .github/workflows/ci.yml. Summarised from `gh run view <id> --json headSha,conclusion,event,jobs`
+# and from the lines of `gh run view <id> --log` that print test counts, end-to-end cases, flows, planted bugs, fuzz runs,
 # runner images and compilers. The earlier runs from `gh run list` and `gh run view <id>`.
 # Runners: GitHub-hosted ubuntu-26.04 (x86-64) and, for tsan-arm, ubuntu-26.04-arm. The recorded day is never downloaded in CI.
 run 46784217553, commit 96d703986ff19bc7952432aa251cd6e780fe8245, push, success, 14 jobs
@@ -71,6 +71,30 @@ printed:
   tsan: Image: ubuntu-26.04
   tsan: T2.28: the planted race was reported, exit code 66
   tsan: The CXX compiler identification is Clang 22.1.2
+later run:
+run 46789047091, commit df741c2b671f25c512c5f6d2d80eca820153b35c, push, success, 14 jobs (after the receiver tests and fixes of the code review)
+printed:
+  asan-ubsan (ctest --preset linux-asan -L unit -j4): 100% tests passed out of 184
+  clang (ctest --preset linux-clang -L unit -j4): 100% tests passed out of 184
+  differential (T3.28, valid flows): valid: 1000 flows of 5000 messages, seeds 1 to 1000: no difference
+  differential (T3.29, hostile flows): hostile: 1000 flows of 5000 messages, seeds 1 to 1000: no difference
+  differential (T3.30, planted bugs): all 24/24 caught at the listed place, commit df741c2, preset linux-gcc
+  fuzz-smoke (arbiter) (60 seconds on the committed seeds): Done 1286869 runs in 61 second(s)
+  fuzz-smoke (book) (60 seconds on the committed seeds): Done 1097757 runs in 61 second(s)
+  fuzz-smoke (itch) (60 seconds on the committed seeds): Done 17733487 runs in 61 second(s)
+  fuzz-smoke (mold) (60 seconds on the committed seeds): Done 59582105 runs in 61 second(s)
+  gcc (ctest --preset linux-gcc -L unit -j4): 100% tests passed out of 184
+  java (Run scripts/java_test.sh): 0 tests failed
+  java (Run scripts/java_test.sh): 89 tests successful
+  replay-c (clang, linux-asan) (ctest --preset linux-asan -R '^test_replay/' --no-tests=error): 100% tests passed out of 37
+  replay-c (gcc, linux-gcc) (ctest --preset linux-gcc -R '^test_replay/' --no-tests=error): 100% tests passed out of 37
+  tsan (ctest --preset linux-tsan -L threads --no-tests=error): 100% tests passed out of 6
+  tsan (the planted race T2.28 is there and was reported): 100% tests passed out of 1
+  tsan (the planted race T2.28 is there and was reported): T2.28: the planted race was reported, exit code 66
+  tsan (the receiver's threads and sockets under TSan (T2.41 to T2.54)): 100% tests passed out of 14
+  tsan-arm (ctest --preset linux-tsan -L threads --no-tests=error): 100% tests passed out of 6
+  tsan-arm (ctest --preset linux-tsan -R '^test_receiver/' --no-tests=error): 100% tests passed out of 14
+  e2e: 7 of 7 cases pass with the GCC build and 7 of 7 with the TSan build
 earlier runs:
   46749907615, commit c0f24adc1ea0949ab6e49aaa078e6e79011c4fd4, push, success, 14 jobs
   46748324831, commit a66264989256133eb77d69d822070aeda507e1fa, push, cancelled: the next push stopped the differential job after 8m40s; the other 13 jobs had passed

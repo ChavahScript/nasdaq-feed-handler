@@ -2,7 +2,7 @@
 
 Milestones, what makes each one done, and what is left out. What each part must do is in [SPEC.md](SPEC.md); test names such as T1.03 and S4 are in [TESTING.md](TESTING.md).
 
-A box is ticked only when a command has shown it on the commit named in [../LOG.md](../LOG.md). CI ran on GitHub Actions and passed on commit `96d7039` (run 46784217553, [ci.txt](../results/ci.txt)); a box that says "in CI" names the run, and the line under it says what passed where.
+A box is ticked only when a command has shown it on the commit named in [../LOG.md](../LOG.md). CI ran on GitHub Actions and passed on commit `96d7039` (run 46784217553) and on `df741c2` (run 46789047091), both in [ci.txt](../results/ci.txt); a box that says "in CI" names the run, and the line under it says what passed where.
 
 ## 1. Order
 

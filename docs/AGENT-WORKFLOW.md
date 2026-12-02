@@ -4,7 +4,7 @@ The specification, the code, the tests and the documents of this repository were
 
 The problem this workflow addresses: an agent can produce code, tests and a convincing report that are all wrong in the same way. So no session is asked to confirm its own work, and every claim has to rest on a command that anybody can run.
 
-**State on Dec 1, 2026.** The specification, the code up to stop line 3 and the tests exist, and every local check of [PLAN.md](PLAN.md) has been run, on one Mac and in a Linux container on it, except that `fuzz_itch` ran 30 minutes and not 4 hours. CI ran on GitHub Actions: green on `c0f24ad` and on `96d7039` ([ci.txt](../results/ci.txt)). No person has read the code or the specification line by line. Each part below says what happened and what did not.
+**State on Dec 1, 2026.** The specification, the code up to stop line 3 and the tests exist, and every local check of [PLAN.md](PLAN.md) has been run, on one Mac and in a Linux container on it, except that `fuzz_itch` ran 30 minutes and not 4 hours. CI ran on GitHub Actions: green on `c0f24ad`, on `96d7039` and on `df741c2`, the last after the receiver fixes of the final review ([ci.txt](../results/ci.txt)). No person has read the code or the specification line by line. Each part below says what happened and what did not.
 
 ## 1. Roles
 
