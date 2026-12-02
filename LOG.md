@@ -130,6 +130,16 @@ FAULT  2026-12-01  found by reading tests/mutants_accepted.tsv  smallest input: 
        mac-asan 174 of 174 and linux-asan 188 of 188 pass with them; both entries left the accepted list
 ```
 
+Overload, measured (the run kept as failed in the entry above, repeated; `build/` holds the JSON lines):
+
+| Command | Receiver of | Runs | Result |
+|---|---|---|---|
+| `scripts/linux.sh --privileged scripts/e2e_netns.sh --mode independent --book --seed 43 --queue 1 --pace window:1000 --build linux-release` | `1ead37f` | 4 | FAIL each, as expected: kernel drops 46,678 to 47,202; on both lines datagrams received + kernel drops = datagrams sent (heartbeats and end packets included); `late` 0; 154 to 177 gaps declared by pending overflow; missing 20,307 to 20,603 of 50,000 where 5 were predicted; the session ended |
+| the same, in a worktree of `96d7039` | `96d7039` | 3 | the same picture: missing 20,900 to 21,544, `late` 0 |
+| `scripts/linux.sh --privileged scripts/e2e_netns.sh --suite --seed 42 --build linux-gcc` | `1ead37f` | 7 cases | pass |
+
+In these runs the time-out path of T2.53 did not occur (`late` 0 with both receivers): with 1,000 packets on their way the socket buffers overflowed (425,984 bytes each in the container), and the pending limit of 256 declared the gaps first.
+
 ### 2026-12-01  review of claims, reproducibility and presentation (after M3)
 
 Changed: documents only, and `results/ci.txt`. No code. The session had not seen the work being made; it read the repository and the CI logs, cloned commit `96d7039` into an empty folder and followed the README from there.

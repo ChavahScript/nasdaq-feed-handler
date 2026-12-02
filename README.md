@@ -18,6 +18,7 @@ An order book that runs on made-up orders inside one process and prints a speed 
 - Not real redundancy. Lines A and B are copies made by this project's sender, with simulated loss.
 - Not recorded packets. Nasdaq's sample file holds messages with exchange timestamps. Packets, lines and losses are made here.
 - Not a feed handler you could connect to an exchange: no re-request, no snapshot, no recovery after a declared gap.
+- Not proof against overload. When the receiver falls behind (more packets on their way than its socket buffers hold, or a slow book thread), the kernel drops datagrams on both lines. They are counted (`kernel_drops`) and reported missing like seeded losses; nothing repairs them, and such a run fails its comparison with the prediction. `scripts/e2e_netns.sh --mode independent --book --seed 43 --queue 1 --pace window:1000`, 4 runs: every datagram received or counted as dropped; 20,307 to 20,603 of 50,000 messages missing where 5 were predicted ([LOG.md](LOG.md)).
 - Not a proof. Two programs written from one specification can share a misreading. The checks from outside are in [docs/TESTING.md](docs/TESTING.md#9-checks-from-outside).
 - No hardware. An Ethernet board as sender (SPEC 16, 17) and a faster book (SPEC 18) are designed, not built.
 
