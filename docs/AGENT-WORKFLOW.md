@@ -83,6 +83,16 @@ At integration, by the session that saw all sides:
 
 Nothing that made a book, the arbiter or the receiver deliver a wrong result was found up to integration. Fuzzing found nothing (section 5). The code review of the final stage found a receiver fault under overload; its findings are in [../LOG.md](../LOG.md), each with the test that failed first.
 
+At the code review of the final stage, by a session that had not seen the work being made. It read the specification and the code side by side, and each change came with a test that failed first; the details are in [../LOG.md](../LOG.md):
+
+| Finding | How it was found | What changed |
+|---|---|---|
+| The receiver had no test of its own and no mutant: only the end-to-end runs reached it | reading TESTING 4.3 and `tools/mutants.py` | `test_receiver`, T2.41 to T2.54, on loopback multicast with TTL 0; the receiver joins the mutant runs on Linux, and its 41 surviving edits are listed with a reason |
+| A reader that waited on a full queue could time out a gap whose packet already sat in the other line's socket, and the book turned stale for a packet that had arrived | T2.53, written for it: failed 3 runs of 3 | a tick waits until both sockets are empty (SPEC 12.2, with the reason) |
+| Two surviving mutants were accepted as harmless, but are an index one past a `std::array` inside an object, which ASan cannot see | reading `tests/mutants_accepted.tsv`; the decoder's mutant then stopped with SIGTRAP under libc++'s bounds checks | every sanitizer preset checks standard library bounds; both entries left the list |
+| The review's own receiver tests used fixed groups and ports, so two test programs at once heard each other | a mutant worker's baseline failed; two copies side by side failed 3 of 3 | groups by process, ports from the kernel |
+| Overload rested on one failed run, read as "the missing set was larger, as it must be" | the run repeated 4 times with the changed receiver and 3 times with the old one | SPEC 11, README and PLAN say what overload does: every datagram received or counted as dropped, about 41 percent of the messages missing, nothing repaired |
+
 At the final review of claims, by a session that had not seen the work being made and started from a fresh clone:
 
 | Finding | How it was found | What changed |
