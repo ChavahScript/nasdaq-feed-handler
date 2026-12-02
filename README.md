@@ -2,9 +2,9 @@
 
 Code name: ITCH Replay Rig. The build targets, the `irr_` names and the documents keep that name.
 
-A C++20 order book that consumes one recorded Nasdaq BX day over UDP multicast on Linux, through two lossy lines, and agrees after every message with a second book written separately in Java 21.
+A C++20 order book that consumes one recorded Nasdaq BX day over UDP multicast on Linux, through two lossy lines, and agrees after every message with a second book written separately in Java 21 and a third in Rust.
 
-**Status, Dec 1, 2026: built and run on one Mac and in a Linux container on it.** 29,156,757 messages, 0 mismatches, offline and over the network with loss. CI ([.github/workflows/ci.yml](.github/workflows/ci.yml), 14 jobs on GitHub's x86-64 and arm64 Linux runners) passed on commit `96d7039`, and again on `df741c2` after the receiver fixes of the final review ([results/ci.txt](results/ci.txt)); it never sees the recorded day. Nothing is timed. The state of each part is in [docs/PLAN.md](docs/PLAN.md); the engineering log is [LOG.md](LOG.md).
+**Status, Dec 1, 2026: built and run on one Mac and in a Linux container on it.** 29,156,757 messages, 0 mismatches, offline and over the network with loss. CI ([.github/workflows/ci.yml](.github/workflows/ci.yml), 14 jobs on GitHub's x86-64 and arm64 Linux runners) passed on commit `96d7039`, and again on `df741c2` after the receiver fixes of the final review ([results/ci.txt](results/ci.txt)); it never sees the recorded day. The `rust` job was added afterwards and has not run on GitHub yet. Nothing is timed. The state of each part is in [docs/PLAN.md](docs/PLAN.md); the engineering log is [LOG.md](LOG.md).
 
 ## Why it exists
 
@@ -70,6 +70,15 @@ tests/differential.sh --kind hostile --last 100 --build build/mac-release
 scripts/planted.sh
 ```
 
+The Rust book (tried with cargo 1.100.0 only): format, lint and tests, then the whole day against the C++ and Java books, then one-edit mutants of the Rust book. The third and fourth commands need the data file and the two builds above:
+
+```sh
+scripts/rust_check.sh --table results/rust-tests.txt
+cargo build --release --manifest-path rust/Cargo.toml        # irr_book_rs and hashcmp in rust/target/release
+scripts/rust_book.sh          # writes results/rust-book.json
+scripts/rust_mutants.sh       # writes results/rust-mutants.json
+```
+
 Real multicast between two network namespaces, with loss (on Linux: `sudo scripts/e2e_netns.sh --suite --seed 42`):
 
 ```sh
@@ -108,6 +117,9 @@ One historical Nasdaq BX day (Dec 30, 2019) from Nasdaq's public sample files; t
 | Packets lost on one line and repaired from the other (same two runs) | 151,511 of 151,511; 151,548 of 151,548 | `scripts/whole_day_net.sh` | [day-net](results/day-net.json) |
 | Messages lost on both lines, reported missing, and equal to the prediction as a set (independent; 1 percent, seeds 42 and 43; 5 percent, seed 43) | 2,636 of 2,636; 2,673 of 2,673; 72,677 of 72,677 | `scripts/whole_day_net.sh --long` | [day-net](results/day-net.json) |
 | Messages compared, in those three runs, with the Java book that reads the file without the predicted losses; mismatches | 29,154,121; 29,154,084; 29,084,080; 0 | `scripts/whole_day_net.sh --long` | [day-net](results/day-net.json) |
+| Messages compared after each one, Rust book against the Java book and against the C++ book, offline; mismatches in each; final K | 29,156,757 against each; 0 and 0; `81dd040c0e40e29c` | `scripts/rust_book.sh`: `rust/target/release/hashcmp` on the three hash logs, then `cmp` | [rust-book](results/rust-book.json) |
+| One-edit mutants of the Rust book on the first 3,000,000 messages, caught by the hash log or the printed lines; survived | 16 of 16; 0 | `scripts/rust_mutants.sh` | [rust-mutants](results/rust-mutants.json) |
+| Rust tests, passed; failed (`cargo fmt --check` and `cargo clippy -D warnings` clean) | 25; 0 | `scripts/rust_check.sh --table results/rust-tests.txt` | [rust-tests](results/rust-tests.txt) |
 | Executions that hit the best price; that hit the front of the queue; crossed-book events | 578,839 of 578,839; 578,839 of 578,839; 0 | `scripts/whole_day.sh`: the referee line of `irr_book` | [day-offline](results/day-offline.json) |
 | Executed shares, trades and dollars against Cboe's published figures, tapes A, B, C; difference | 74,520,612 shares; 715,897 trades; $3,181,533,795.9003; 0 in all twelve figures | `scripts/whole_day.sh`: `tools/tape_volume.py` | [day-offline](results/day-offline.json) |
 | Planted bugs caught at the listed place; planted bugs that the referee counters notice | 24 of 24; 5 of 5 | `scripts/planted.sh`; `scripts/referee_controls.sh` | [planted](results/planted.txt), [referee](results/referee.txt) |
@@ -127,6 +139,7 @@ Machine: Apple M5, 10 cores, 16 GB, macOS 26.2 ([env-mac](results/env-mac.json))
 |---|---|
 | `core/` | C++20: parser, MoldUDP64, arbiter, queue, receiver, book |
 | `java/` | the second book and its tests |
+| `rust/` | the third book (Cargo workspace): parser, book, hashes, record reader, program, hash log comparer, tests |
 | `replay/` | C11: packets, seeded faults, schedule, reply tracker |
 | `apps/` | command-line programs around the core |
 | `tests/`, `fuzz/` | tests from the specification, planted bugs, fuzz targets and seeds |
