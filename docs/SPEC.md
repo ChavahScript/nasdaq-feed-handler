@@ -85,13 +85,13 @@ Module map and line budgets. A line counts if it is not blank and not only a com
 | MoldUDP64 decoder | `core/include/irr/mold.hpp`, `core/src/mold.cpp` | 90 | M2 | 77 |
 | Arbiter | `core/include/irr/arbiter.hpp`, `core/src/arbiter.cpp` | 190 | M2 | 196 |
 | Bounded queue | `core/include/irr/queue.hpp` | 80 | M2 | 73 |
-| Receiver | `core/include/irr/receiver.hpp`, `core/src/receiver.cpp` | 180 | M2 | 443 |
+| Receiver | `core/include/irr/receiver.hpp`, `core/src/receiver.cpp` | 180 | M2 | 449 |
 | Slow book and hashes | `core/include/irr/book.hpp`, `core/src/book.cpp` | 200 | M3 | 367 |
 | Java book | `java/src/irr/*.java` | 300 | M3 | 464 |
 | Replay core, part 1 | `replay/irr_replay.h`, `replay/packet.c`, `replay/faults.c` | 125 | M2 | 180 |
 | Replay core, part 2 | `replay/schedule.c`, `replay/reply.c` | 75 | M3 | 95 |
 | Board tasks | `board/src/*.c` | 150 | M4, designed, not built | |
-| **Total of what is built** | | **1,000 C++, 300 Java, 200 C** | | **1,419 C++, 464 Java, 275 C** |
+| **Total of what is built** | | **1,000 C++, 300 Java, 200 C** | | **1,425 C++, 464 Java, 275 C** |
 | Programs, tools, scripts, CI, tests | `apps/`, `tools/`, `scripts/`, `tests/`, `fuzz/`, `java/test/`, `docker/`, `.github/` | not counted | M0 to M3 | |
 
 ## 2. System overview
@@ -859,7 +859,7 @@ template <class T> class BoundedQueue {
 
 Invariants: first in, first out; at most `capacity` items; after `close`, items already inside can still be popped; no thread sleeps forever after `close`; no notification is lost (a waiter always re-checks its condition in a loop).
 
-When the queue is full the reader waits. Packets then pile up in the kernel's socket buffer and, if that overflows, are dropped there. The drop shows as a sequence gap and in the `SO_RXQ_OVFL` count.
+When the queue is full the reader waits. Packets then pile up in the kernel's socket buffer and, if that overflows, are dropped there. The drop shows as a sequence gap and in the `SO_RXQ_OVFL` count. Nothing repairs it: a packet the kernel drops on both lines is reported missing like one the sender dropped, so in an overloaded run the missing set is larger than the seed predicts, and the end-of-session packets can be dropped as well, in which case the receiver does not end until it is stopped (exit code 7). Overload is a fault of the run, not a mode of the receiver.
 
 ## 12. Receiver: sockets and threads
 
@@ -894,7 +894,9 @@ ReceiverReport run_receiver(const ReceiverConfig&, Consumer&, std::stop_token); 
 
 ### 12.2 Reader loop, in words
 
-Wait on both sockets with `poll` and a 10 ms timeout. For each ready socket, receive until it would block, with a cap of 64 datagrams per socket per turn so that one line cannot starve the other. Take one monotonic time stamp right after each receive returns. Decode; on failure count by status and go on. Hand the packet and time to the arbiter. After each turn, tick the arbiter; what a tick makes deliverable carries the time of the tick, because there is no receive call. The arbiter's sink copies each run into a `Batch` and pushes it.
+Wait on both sockets with `poll` and a 10 ms timeout. For each ready socket, receive until it would block, with a cap of 64 datagrams per socket per turn so that one line cannot starve the other. Take one monotonic time stamp right after each receive returns. Decode; on failure count by status and go on. Hand the packet and time to the arbiter. After a turn, tick the arbiter if neither socket holds a datagram (a `poll` with timeout 0 finds nothing); otherwise start the next turn without a tick. What a tick makes deliverable carries the time of the tick, because there is no receive call. The arbiter's sink copies each run into a `Batch` and pushes it.
+
+Why the tick waits for empty sockets: the gap timeout runs on the reader's clock, and the reader can fall behind the network (it waits while the queue is full, or a turn stops at its cap). A tick then could declare a gap whose missing packet already sits, unread, in the other line's socket; the book would turn stale for a packet that arrived. With the condition, a gap is timed out only after everything that has arrived was read. Under a load that never lets both sockets empty, no gap is timed out at all, and gaps are declared by pending overflow only (R7). (Added Dec 1, 2026: the rule was "after each turn, tick", and `test_receiver` T2.53 showed the stale case: a held book thread, packet 4 behind 100 heartbeats on line B, gap 4-4 declared, packet 4 counted `late`.)
 
 `Batch`: kind (run, gap, end), first sequence number, count, receive time of the packet that made the run deliverable, byte length, and a fixed array of 1,472 bytes. No allocation per packet.
 

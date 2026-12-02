@@ -273,8 +273,12 @@ class Reader {
           return;
         }
       }
-      sink_.recv_ns = now_ns();
-      arbiter_.on_tick(sink_.recv_ns);
+      // A reader that is behind (a full queue, a turn that hit its cap) must not time a gap out while
+      // the datagram that fills it may be waiting in a socket: tick only when both are empty.
+      if (sockets_empty()) {
+        sink_.recv_ns = now_ns();
+        arbiter_.on_tick(sink_.recv_ns);
+      }
     }
     // One line may reach the end while the other still holds datagrams sent before it. They cannot
     // change the result any more, but they belong in the counters.
@@ -284,6 +288,12 @@ class Reader {
   }
 
  private:
+  // No datagram is waiting in either socket. An interrupted poll counts as "not known to be empty".
+  bool sockets_empty() const {
+    std::array<pollfd, 2> waiting{{{fds_[0], POLLIN, 0}, {fds_[1], POLLIN, 0}}};
+    return ::poll(waiting.data(), waiting.size(), 0) == 0;
+  }
+
   // At most `limit`, so that one line cannot starve the other. False on a socket error.
   bool drain_line(unsigned line, int limit) {
     for (int i = 0; i < limit; ++i) {

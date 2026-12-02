@@ -1,4 +1,4 @@
-// T2.41 to T2.52: the receiver over real sockets (SPEC 12 and 13), Linux only.
+// T2.41 to T2.53: the receiver over real sockets (SPEC 12 and 13), Linux only.
 //
 // Each test has two multicast groups and a data port of its own on the loopback interface, so that
 // tests can run in parallel, and listens for replies on a port of its own. Datagrams leave with TTL 0
@@ -598,6 +598,36 @@ TEST(Receiver, T2_52_SpinIsInsideTheReplyTime) {
   rig.send(kA, end_of_session(2));
   ASSERT_TRUE(rig.reply().has_value());
   EXPECT_TRUE(rig.finish().ended);
+}
+
+// SPEC 12.2: a gap is declared by time only once the reader has read what the sockets hold. Here the book
+// thread is held for longer than the gap timeout while the reader waits on a full queue with the gap 4..4
+// open; packet 4 is already in the socket of line B, behind 100 heartbeats (more than one turn reads). It
+// reached the receiver in time, so nothing may be declared missing.
+TEST(Receiver, T2_53_NoGapWhileTheRepairIsInTheSocket) {
+  Recorder rec;
+  rec.hold_at(1);
+  Rig rig(12);
+  rig.config().queue_capacity = 1;
+  rig.config().arbiter.gap_timeout_ns = 100'000'000;
+  rig.start(rec);
+  // Run 1 is held in the book, run 2 waits in the queue, 5 opens the gap 4..4, run 3 makes the reader wait.
+  for (const std::uint64_t s : {1U, 2U, 5U, 3U}) rig.send(kB, data_packet(s, 1));
+  for (int i = 0; i < 100; ++i) rig.send(kB, heartbeat(4));
+  rig.send(kB, data_packet(4, 1));
+  ASSERT_TRUE(rec.wait_held(5s));
+  std::this_thread::sleep_for(300ms);
+  rec.release();
+  for (std::uint64_t s = 1; s <= 5; ++s) expect_reply(rig.reply(), 0, 1, s, hash_of(range(1, s)), 1000 + s);
+  rig.send(kB, end_of_session(6));
+  expect_reply(rig.reply(), kFlagEnd, 0, 5, hash_of(range(1, 5)), 1005);
+  const irr::ReceiverReport report = rig.finish();
+  EXPECT_TRUE(report.ended);
+  EXPECT_EQ(report.arbiter.gaps, 0U);
+  EXPECT_EQ(report.arbiter.late, 0U);
+  EXPECT_TRUE(report.missing.empty());
+  EXPECT_EQ(report.arbiter.heartbeats, 100U);
+  EXPECT_EQ(rec.seqs(), range(1, 5));
 }
 
 }  // namespace
