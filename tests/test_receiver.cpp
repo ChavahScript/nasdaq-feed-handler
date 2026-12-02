@@ -462,6 +462,7 @@ TEST(Receiver, T2_46_SizesAndDecodeFailures) {
   rig.send(kB, short_one);
   rig.send(kB, truncated);
   rig.send(kB, trailing);
+  rig.send(kB, Bytes{});  // an empty datagram is too short, not an error of the socket
   rig.send(kA, data_packet(2, 1));
   const std::uint64_t after_two = next_hash(hash_of({1}, 1450), 2, message(2));
   expect_reply(rig.reply(), 0, 1, 2, after_two, 1002);
@@ -475,9 +476,9 @@ TEST(Receiver, T2_46_SizesAndDecodeFailures) {
   EXPECT_EQ(a.bytes, 1472U + 1473U + 3000U + 34U + 20U);
   EXPECT_EQ(a.oversize, 2U);
   EXPECT_EQ(a.too_short + a.truncated + a.trailing, 0U);
-  EXPECT_EQ(b.datagrams, 3U);
+  EXPECT_EQ(b.datagrams, 4U);
   EXPECT_EQ(b.bytes, 19U + 33U + 21U);
-  EXPECT_EQ(b.too_short, 1U);
+  EXPECT_EQ(b.too_short, 2U);
   EXPECT_EQ(b.truncated, 1U);
   EXPECT_EQ(b.trailing, 1U);
   EXPECT_EQ(b.oversize, 0U);
@@ -502,6 +503,8 @@ TEST(Receiver, T2_47_KernelDropsAreCountedAndReportedMissing) {
   rec.release();
   // The end of session goes out once the reader has had time to empty the socket, so that it is not dropped.
   std::this_thread::sleep_for(300ms);
+  // Every datagram after the overflow carries the kernel's running total; it must be counted once.
+  for (int i = 0; i < 5; ++i) rig.send(kA, heartbeat(kFlood + 1));
   rig.send(kA, end_of_session(kFlood + 1));
 
   const irr::ReceiverReport report = rig.finish();
@@ -509,7 +512,7 @@ TEST(Receiver, T2_47_KernelDropsAreCountedAndReportedMissing) {
   EXPECT_TRUE(report.ended);
   EXPECT_EQ(report.next_seq, kFlood + 1);
   EXPECT_GT(a.kernel_drops, 0U) << "the test needs an overflow";
-  EXPECT_EQ(a.datagrams + a.kernel_drops, kFlood + 1) << "received and dropped add up to what was sent";
+  EXPECT_EQ(a.datagrams + a.kernel_drops, kFlood + 6) << "received and dropped add up to what was sent";
   EXPECT_EQ(report.arbiter.messages + report.arbiter.missing, kFlood);
   EXPECT_EQ(report.arbiter.missing, a.kernel_drops) << "one message per datagram, one line: missing = dropped";
   EXPECT_EQ(report.arbiter.late, 0U);

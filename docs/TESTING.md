@@ -140,7 +140,7 @@ The table was checked against two throwaway models outside this folder, written 
 | T2.34 `threads` | 1,000,000 items through capacities 1, 2 and 1,024 | order and sum correct; `high_water` <= capacity; TSan silent |
 | T2.35 `threads` | push 3, close, close again, pop 4 times, push | three items, then nullopt; push returns false |
 | T2.36 `threads` | a producer blocked on a full queue and a consumer blocked on an empty one, then close | both return within 1 s; TSan silent; repeated 1,000 times |
-| T2.36b | Linux only (`CountingConsumer` is in `receiver.cpp`), no sockets: before any message; after each G1 message | `cbf29ce484222325`; the F column of 5.3 |
+| T2.36b | Linux only (`CountingConsumer` is in `receiver.cpp`), no sockets: before any message; after each G1 message; one message of 300 bytes | `cbf29ce484222325`; the F column of 5.3 and the message count; FNV-1a over `01 2c` and the 300 bytes (added Dec 1, 2026: no G1 message is longer than 255 bytes, so the high length byte was always 0) |
 | T2.37 | `irr_mix64` vectors; thresholds; the r values and the drop, copy and delay lists of SPEC 14.4; max_delay 0 with a delay rate; the plan table, the two send counts and the two digests of 14.4 | exact; no delay; exact |
 | T2.38 | record vector; every shorter prefix of it; body length 1,381; count 0; count 65,535 with a non-empty body (the last three with the body missing too) | decoded fields; 0 (need more); malformed; malformed; malformed |
 | T2.39 | packet build from the record vector; heartbeat; end record; capacity one byte short | the 62-byte data vector; the heartbeat vector; the end vector; 0 |
@@ -151,8 +151,8 @@ The table was checked against two throwaway models outside this folder, written 
 | T2.43 | A 1, A 3-4, B 2, end 5 | runs 1, 2, 3-4; no gap |
 | T2.44 | A 1, A 4, A 5, end 6 on B, gap timeout 30 ms | replies (0, 1, 1), (1, 1, 4), (1, 1, 5), (3, 0, 5); missing [2, 3] |
 | T2.45 | message 2 is a reject of the test consumer | flag bit 2 from that reply on, also on the end reply |
-| T2.46 | datagrams of 1,472, 1,473 and 3,000 bytes on A; 19-byte, truncated and trailing ones on B | the first is delivered, the next two counted `oversize`; one count of each decode failure on B; bytes are the datagram sizes |
-| T2.47 | queue 1, book thread held at message 1, 20,000 datagrams of 1,022 bytes on A, then the end | kernel drops > 0; datagrams + kernel drops = datagrams sent; messages + missing = 20,000; missing = kernel drops; `late` 0; the session ends |
+| T2.46 | datagrams of 1,472, 1,473 and 3,000 bytes on A; 19-byte, truncated, trailing and empty ones on B | the first is delivered, the next two counted `oversize`; `too_short` 2, `truncated` 1, `trailing` 1 on B; bytes are the datagram sizes |
+| T2.47 | queue 1, book thread held at message 1, 20,000 datagrams of 1,022 bytes on A, then 5 heartbeats and the end (each carries the drop total) | kernel drops > 0; datagrams + kernel drops = datagrams sent; messages + missing = 20,000; missing = kernel drops; `late` 0; the session ends |
 | T2.48 | reader waiting on a full queue while end 4 and 100 more datagrams arrive on A and 10 datagrams on B | 104 counted on line A, 10 on line B, 110 as `after_end` (SPEC 12.4) |
 | T2.49 | `two_threads` false | the same replies; queue never used; only the reader thread starts |
 | T2.50 | stop requested after one run | returns within 1 s, not ended, no end reply |
@@ -376,7 +376,7 @@ The referee counters of SPEC 7.6 get the same treatment, locally, because they n
 | P7 | `U` keeps the old price | `exec_best_price`, `exec_front`, `crossed` |
 | P10 | `U` onto a live reference overwrites it | none: shows that the day holds no such message, so it says nothing about the rejects |
 
-Planted bugs are chosen; mutants are not. `tools/mutants.py` changes one operator, one number or one statement at a time in the parser, decoder, arbiter, book, queue, replay core and the record reader, builds the module's unit tests with ASan and UBSan and runs them. A mutant that survives is either a missing test or is listed with a reason in `tests/mutants_accepted.tsv`; the tool fails otherwise. It is run locally (about half an hour), not in CI. The receiver, the sender and the Java book are not covered by it.
+Planted bugs are chosen; mutants are not. `tools/mutants.py` changes one operator, one number or one statement at a time in the parser, decoder, arbiter, book, queue, replay core and the record reader, builds the module's unit tests with ASan and UBSan and runs them. A mutant that survives is either a missing test or is listed with a reason in `tests/mutants_accepted.tsv`; the tool fails otherwise. It is run locally (about half an hour), not in CI. The receiver is covered on Linux only, where it is built (`--preset linux-asan` in the Linux image); the sender and the Java book are not covered.
 
 Do not use "`if` instead of a loop around the wait" as the planted queue bug. In a scratch test it passed T2.36 1,000 times out of 1,000, with and without TSan: one producer and one consumer expose it only on a spurious wake-up. It is wrong all the same; a test that happens to pass does not show that it is right.
 
