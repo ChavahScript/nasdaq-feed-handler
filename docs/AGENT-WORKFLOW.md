@@ -22,7 +22,7 @@ A role is a separate session with its own brief. A brief names the sections to i
 | Integration and adversarial review | everything | patches, tests, fixes, whole-day runs, documents | | one session, after the five above had finished. It is the first one that saw all sides |
 | Final review: code | everything | tests that fail first, then fixes | | one session on the evening of Dec 1, after integration; its findings are in [LOG.md](../LOG.md) |
 | Final review: claims, reproducibility, presentation | everything in the repository, CI logs | documents, [ci.txt](../results/ci.txt), [LOG.md](../LOG.md) | | one session on the evening of Dec 1, after integration. It reran what is cheap from a fresh clone and changed no code (section 4) |
-| Owner | | scope, rules, merge decisions | | set the scope and the rules on Nov 30 and Dec 1; has not read the code or the specification line by line (to do in [PLAN.md](PLAN.md) section 9) |
+| Owner | | scope, rules, merge decisions | | set the scope and the rules (those in force date from Dec 1, 2026); has not read the code or the specification line by line (to do in [PLAN.md](PLAN.md) section 9) |
 
 ## 2. Rules that make a result mean something
 
