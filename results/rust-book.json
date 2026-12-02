@@ -1,0 +1,127 @@
+{
+ "what": "one historical Nasdaq BX day (2019-12-30) from Nasdaq's public sample files, offline: the Rust book against the C++ and Java books",
+ "command": "scripts/rust_book.sh",
+ "commit": "26bfb856a135989205a2d67d7685a76613946b3b",
+ "tree": "clean",
+ "machine": {
+  "system": "Darwin",
+  "arch": "arm64",
+  "environment": "results/env-mac.json"
+ },
+ "preset": "mac-release",
+ "data_sha256": "b7a56dafeaa8300308e24828b21f5595909b0fff3b5182b5c2f160917f76302f",
+ "everything_agreed": true,
+ "messages_compared": 29156757,
+ "mismatches": {
+  "rust_vs_java": 0,
+  "rust_vs_cpp": 0
+ },
+ "compared_against_cpp": 29156757,
+ "first_mismatch": {
+  "rust_vs_java": "none",
+  "rust_vs_cpp": "none"
+ },
+ "lengths_equal": true,
+ "printed_lines_identical": {
+  "java": true,
+  "cpp": true
+ },
+ "final": {
+  "end": "end=eof",
+  "messages": 29156757,
+  "live": 0,
+  "H": "0000000000000000",
+  "K": "81dd040c0e40e29c",
+  "V": "0000000000000000"
+ },
+ "rejects": {
+  "empty": "0",
+  "bad_length": "0",
+  "bad_field": "0",
+  "zero_shares": "0",
+  "unknown_ref": "0",
+  "locate_mismatch": "0",
+  "dup_ref": "0",
+  "over_reduce": "0"
+ },
+ "checkpoints": 29,
+ "hash_log_sha256": {
+  "rust": "bfc044915d324c734ea1bf2038b61fb357d4b9a6beafce5677f1e34c032ba077",
+  "cpp": "bfc044915d324c734ea1bf2038b61fb357d4b9a6beafce5677f1e34c032ba077",
+  "java": "bfc044915d324c734ea1bf2038b61fb357d4b9a6beafce5677f1e34c032ba077"
+ },
+ "steps": [
+  {
+   "step": "rust_build",
+   "exit_code": 0,
+   "seconds": 0,
+   "command": "cargo build --release --locked --manifest-path rust/Cargo.toml -j4"
+  },
+  {
+   "step": "rust_book",
+   "exit_code": 0,
+   "seconds": 4,
+   "command": "gzip -dc data/20191230.BX_ITCH_50.gz | rust/target/release/irr_book_rs --hashlog build/rust_book/rust.hashlog > build/rust_book/rust.txt"
+  },
+  {
+   "step": "cpp_book",
+   "exit_code": 0,
+   "seconds": 6,
+   "command": "gzip -dc data/20191230.BX_ITCH_50.gz | build/mac-release/apps/irr_book --hashlog build/rust_book/cpp.hashlog > build/rust_book/cpp.txt"
+  },
+  {
+   "step": "java_book",
+   "exit_code": 0,
+   "seconds": 5,
+   "command": "gzip -dc data/20191230.BX_ITCH_50.gz | java -Xmx3g -cp build/java irr.Main --hashlog build/rust_book/java.hashlog > build/rust_book/java.txt"
+  },
+  {
+   "step": "rust_vs_java",
+   "exit_code": 0,
+   "seconds": 0,
+   "command": "rust/target/release/hashcmp build/rust_book/rust.hashlog build/rust_book/java.hashlog | tee build/rust_book/vs_java.txt"
+  },
+  {
+   "step": "rust_vs_cpp",
+   "exit_code": 0,
+   "seconds": 0,
+   "command": "rust/target/release/hashcmp build/rust_book/rust.hashlog build/rust_book/cpp.hashlog | tee build/rust_book/vs_cpp.txt"
+  },
+  {
+   "step": "cmp_rust_java",
+   "exit_code": 0,
+   "seconds": 1,
+   "command": "cmp build/rust_book/rust.hashlog build/rust_book/java.hashlog"
+  },
+  {
+   "step": "cmp_rust_cpp",
+   "exit_code": 0,
+   "seconds": 0,
+   "command": "cmp build/rust_book/rust.hashlog build/rust_book/cpp.hashlog"
+  },
+  {
+   "step": "lines_equal_java",
+   "exit_code": 0,
+   "seconds": 0,
+   "command": "diff build/rust_book/rust.txt build/rust_book/java.txt"
+  },
+  {
+   "step": "lines_equal_cpp",
+   "exit_code": 0,
+   "seconds": 0,
+   "command": "diff <(grep -v '^referee' build/rust_book/cpp.txt) build/rust_book/rust.txt"
+  },
+  {
+   "step": "hashlog_sha256",
+   "exit_code": 0,
+   "seconds": 0,
+   "command": "sha build/rust_book/rust.hashlog build/rust_book/cpp.hashlog build/rust_book/java.hashlog > build/rust_book/sha.txt"
+  },
+  {
+   "step": "data_sha256",
+   "exit_code": 0,
+   "seconds": 0,
+   "command": "sha data/20191230.BX_ITCH_50.gz > build/rust_book/data_sha.txt"
+  }
+ ]
+}

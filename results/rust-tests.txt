@@ -1,0 +1,40 @@
+# cargo 1.100.0 (3acc79c0c 2026-11-05) (Homebrew); cargo test --manifest-path rust/Cargo.toml --workspace --locked
+     Running unittests src/lib.rs
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+     Running unittests src/bin/hashcmp.rs
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+     Running unittests src/main.rs
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+     Running tests/cli.rs
+test bad_usage_is_exit_1 ... ok
+test binary_file_endings ... ok
+test g1_prints_the_lines_of_spec_7_7 ... ok
+test g1_with_end_record_ends_with_marker ... ok
+test hash_log_is_one_big_endian_h_per_message ... ok
+test hashcmp_reports_the_first_difference ... ok
+test limit_and_checkpoint_lines ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+     Running unittests src/lib.rs
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+     Running tests/spec_vectors.rs
+test all_ones_add ... ok
+test contribution_rows ... ok
+test empty_and_unknown_messages ... ok
+test g1_counters ... ok
+test g1_state_after_every_message ... ok
+test h_does_not_depend_on_insertion_order ... ok
+test header_only_types_follow_the_rule ... ok
+test last_share_removes_the_level_and_the_best_moves ... ok
+test lengths_and_unknown_types ... ok
+test level_contribution_matches_the_formula ... ok
+test mix64_vectors ... ok
+test order_of_the_checks ... ok
+test parse_checks_run_in_order ... ok
+test parse_golden_vectors ... ok
+test parse_high_bits_and_all_ones ... ok
+test random_flows_keep_the_invariants ... ok
+test replace_keeps_side_and_locate ... ok
+test unsigned_traps_alone ... ok
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;

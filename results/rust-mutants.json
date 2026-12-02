@@ -1,0 +1,109 @@
+{
+ "what": "one-edit mutants of the Rust book on the first 3000000 messages of the recorded day, against the Java book",
+ "command": "scripts/rust_mutants.sh",
+ "commit": "26bfb856a135989205a2d67d7685a76613946b3b",
+ "messages": 3000000,
+ "mutants": 16,
+ "caught": 16,
+ "survived": [],
+ "did_not_build": [],
+ "crashed": [],
+ "list": [
+  {
+   "mutant": "mix_last_shift",
+   "status": "caught",
+   "file": "irr-core/src/mix.rs",
+   "edit": "s/z3 >> 31/z3 >> 30/"
+  },
+  {
+   "mutant": "mix_first_constant",
+   "status": "caught",
+   "file": "irr-core/src/mix.rs",
+   "edit": "s/0x9E37_79B9_7F4A_7C15/0x9E37_79B9_7F4A_7C14/"
+  },
+  {
+   "mutant": "locate_shift",
+   "status": "caught",
+   "file": "irr-core/src/mix.rs",
+   "edit": "s/\\(locate as u64\\) << 8\\)/(locate as u64) << 9)/"
+  },
+  {
+   "mutant": "side_in_order_hash",
+   "status": "caught",
+   "file": "irr-core/src/mix.rs",
+   "edit": "s/\\| side as u64;/| (side as u64 ^ 1);/"
+  },
+  {
+   "mutant": "level_count_in_v",
+   "status": "caught",
+   "file": "irr-core/src/mix.rs",
+   "edit": "s/\\^ orders\\)/^ (orders + 1))/"
+  },
+  {
+   "mutant": "level_total_in_v",
+   "status": "caught",
+   "file": "irr-core/src/mix.rs",
+   "edit": "s/\\^ shares\\) \\^ orders/^ (shares + 1)) ^ orders/"
+  },
+  {
+   "mutant": "last_share_keeps_order",
+   "status": "caught",
+   "file": "irr-core/src/book.rs",
+   "edit": "s/if shares == order.shares \\{/if shares == order.shares && order.price == 0 {/"
+  },
+  {
+   "mutant": "execution_with_price_ignored",
+   "status": "caught",
+   "file": "irr-core/src/book.rs",
+   "edit": "s/^\\s*\\| Event::OrderExecutedWithPrice \\{ h, reference, shares, \\.\\. \\}\\n//m"
+  },
+  {
+   "mutant": "delete_ignored",
+   "status": "caught",
+   "file": "irr-core/src/book.rs",
+   "edit": "s/Event::OrderDelete \\{ h, reference \\} => \\{/Event::OrderDelete { h, reference } if h.locate == 0 => {/"
+  },
+  {
+   "mutant": "replace_keeps_old_shares",
+   "status": "caught",
+   "file": "irr-core/src/book.rs",
+   "edit": "s/Order \\{ price, shares, \\.\\.old \\}/Order { price, ..old }/"
+  },
+  {
+   "mutant": "replace_keeps_old_price",
+   "status": "caught",
+   "file": "irr-core/src/book.rs",
+   "edit": "s/Order \\{ price, shares, \\.\\.old \\}/Order { shares, ..old }/"
+  },
+  {
+   "mutant": "replace_flips_side",
+   "status": "caught",
+   "file": "irr-core/src/book.rs",
+   "edit": "s/Order \\{ price, shares, \\.\\.old \\}/Order { price, shares, side: if old.side == Side::Buy { Side::Sell } else { Side::Buy }, ..old }/"
+  },
+  {
+   "mutant": "partial_cancel_keeps_level_total",
+   "status": "caught",
+   "file": "irr-core/src/book.rs",
+   "edit": "s/level.shares -= u64::from\\(shares\\);/level.shares -= 0;/"
+  },
+  {
+   "mutant": "add_to_wrong_locate",
+   "status": "caught",
+   "file": "irr-core/src/book.rs",
+   "edit": "s/Order \\{ locate: h.locate, side, price, shares \\}/Order { locate: h.locate ^ 1, side, price, shares }/"
+  },
+  {
+   "mutant": "level_not_removed_when_empty",
+   "status": "caught",
+   "file": "irr-core/src/book.rs",
+   "edit": "s/if level.orders == 0 \\{\\n(\\s*)side.remove\\(&order.price\\);/if level.orders == 0 \\&\\& false {\\n$1side.remove(&order.price);/"
+  },
+  {
+   "mutant": "k_skips_one_type",
+   "status": "caught",
+   "file": "irr-core/src/book.rs",
+   "edit": "s/self.k = mix64\\(self.k \\^ self.h\\);/if msg.first() != Some(&b'N') { self.k = mix64(self.k ^ self.h); }/"
+  }
+ ]
+}
