@@ -15,4 +15,7 @@ endif()
 if(irr_sanitizers)
   add_compile_options("-fsanitize=${irr_sanitizers}" -fno-sanitize-recover=all -fno-omit-frame-pointer)
   add_link_options("-fsanitize=${irr_sanitizers}")
+  # ASan cannot see an index one past a std::array that sits inside a larger object: the byte is
+  # still addressable. The standard library's own bounds checks can (libstdc++ and libc++).
+  add_compile_definitions(_GLIBCXX_ASSERTIONS _LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST)
 endif()

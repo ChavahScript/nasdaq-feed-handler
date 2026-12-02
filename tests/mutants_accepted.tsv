@@ -1,5 +1,4 @@
 # Mutants of tools/mutants.py that survive, and why no unit test can or need see them: file, edit, reason.
-core/src/mold.cpp	for (std::size_t i = 0; i < out.session.size(); ++i) { => for (std::size_t i = 0; i <= out.session.size(); ++i) {	the extra byte lands in the next field, which is written afterwards
 core/src/arbiter.cpp	auto& line_next = line_next_[line == 0 ? 0 : 1]; => auto& line_next = line_next_[line != 0 ? 0 : 1];	same behaviour: only the larger of the two values is ever used
 core/src/arbiter.cpp	auto& line_next = line_next_[line == 0 ? 0 : 1]; => auto& line_next = line_next_[line == 1 ? 0 : 1];	same behaviour: only the larger of the two values is ever used
 core/src/arbiter.cpp	auto& line_next = line_next_[line == 0 ? 0 : 1]; => auto& line_next = line_next_[line == 0 ? 1 : 1];	same behaviour: only the larger of the two values is ever used
@@ -25,7 +24,6 @@ apps/binary_file.cpp	if (end_ - begin_ >= needed) { => if (end_ - begin_ > neede
 apps/binary_file.cpp	std::uint64_t value = 0; => std::uint64_t value = 1;	from_chars writes it before it is used
 apps/irr_book.cpp	std::uint64_t check_every = 0; => std::uint64_t check_every = 1;	slower, same result: no unit test can break an invariant; the planted bugs I1 to I7 do (TESTING 8)
 apps/irr_book.cpp	options.check_every = *value; => ;	no unit test can break an invariant; with this edit scripts/planted.sh misses I1 to I7 (TESTING 8)
-apps/irr_book.cpp	for (std::size_t type = 0; type < counters.types.size(); ++type) { => for (std::size_t type = 0; type <= counters.types.size(); ++type) {	reads the first reject counter, which stays 0 (SPEC 7.2)
 apps/irr_book.cpp	for (std::size_t type = 0; type < counters.types.size(); ++type) { => for (std::size_t type = 1; type < counters.types.size(); ++type) {	byte 0 is no known type, so its count stays 0
 apps/irr_book.cpp	" < records\n", stderr); => " <= records\n", stderr);	the usage text
 apps/irr_book.cpp	if (std::fflush(stdout) != 0 || std::ferror(stdout) != 0) { => if (std::fflush(stdout) != 0 && std::ferror(stdout) != 0) {	both are set when the output cannot be written

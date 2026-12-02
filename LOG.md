@@ -152,3 +152,10 @@ Found and fixed (documents): the README, PLAN and AGENT-WORKFLOW said that CI ha
 Not checked: `scripts/whole_day_net.sh` in the fresh clone (another long run of this project was going on; at `96d7039` the code it runs is the same as at `4fc667e`, where the earlier fresh clone ran it; the receiver changed afterwards, in `1ead37f`, and the whole day has not run over the network since); `tools/mutants.py` and `scripts/fuzz.sh` (long runs); Cboe's file (not downloaded, so the twelve published figures were not read again); GCC 13, Clang 17 or Python 3.12.
 
 Open questions: none.
+FAULT  2026-12-01  found by reading tests/mutants_accepted.tsv  smallest input: the mutant `i <= out.session.size()` in mold.cpp
+       cause: two surviving mutants were accepted as harmless ("the extra byte lands in the next field"; "reads the first reject
+       counter") but are an index one past a std::array inside a larger object: undefined behaviour that ASan cannot see, because
+       the byte is still addressable. test_mold with that mutant passed under ASan and UBSan and stopped with SIGTRAP (exit 133)
+       once libc++ checked its bounds (`-D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST`); without the mutant it passed
+       fixed: every sanitizer preset also defines `_GLIBCXX_ASSERTIONS` and that hardening mode (cmake/IrrSanitizers.cmake);
+       mac-asan 174 of 174 and linux-asan 188 of 188 pass with them; both entries left the accepted list
