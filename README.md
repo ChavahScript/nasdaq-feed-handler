@@ -1,4 +1,6 @@
-# ITCH Replay Rig
+# Nasdaq Feed Handler & Order Book
+
+Code name: ITCH Replay Rig. The build targets, the `irr_` names and the documents keep that name.
 
 A C++20 order book that consumes one recorded Nasdaq BX day over UDP multicast on Linux, through two lossy lines, and agrees after every message with a second book written separately in Java 21.
 
