@@ -216,3 +216,11 @@ Numbers (value, command): 29,156,757 messages compared against the Java hash log
 Found and fixed: (1) the first `cargo test` did not finish in two minutes: `check_invariants` walked all 131,072 level slots after each of 400,000 test messages; levels are now a sparse map keyed by (locate, side) (the book never ran slowly on the day). (2) `hashcmp` ignored a trailing piece shorter than 8 bytes when both files had the same length; it now reports `lengths=differ`. (3) the first run of `rust_mutants.sh` stopped at once because `gzip` was killed by SIGPIPE when the Java book reached its limit under `pipefail`; fixed, and a mutant that exits with a code other than 0 or 2 is now counted as `crashed`, not `caught`. No difference between the Rust book and the other two was ever seen.
 Not checked: the `rust` CI job has not run on GitHub; Linux and cargo versions other than 1.100.0; the Rust book over UDP (it reads the file only); queue order inside a level and the referee counters of 7.6 (not built in Rust); the rules for rejects, `Q`, `B` and header-only types are tested with constructed inputs only, as for the other two books (the day holds none of them).
 Open questions: none.
+
+### 2026-12-02  commit messages edited (after M3)
+Changed: commit messages were edited on 2026-12-02 (message text only: every tree, date and author is unchanged), so every commit id changed. Commit ids cited before that date, in this log, docs/ and results files, map to their new ids in [docs/commit-map.csv](docs/commit-map.csv) (old,new; full ids). CLAUDE.md and docs/AGENT-WORKFLOW.md now say commit messages carry no co-author line.
+Ran (command -> last line of output): `git filter-repo --message-callback` (message text only) -> HEAD tree identical before and after.
+Numbers (value, command): 92 commits mapped (docs/commit-map.csv).
+Found and fixed: nothing.
+Not checked: nothing else changed.
+Open questions: none.

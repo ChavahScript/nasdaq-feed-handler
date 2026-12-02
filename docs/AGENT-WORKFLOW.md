@@ -1,6 +1,6 @@
 # Engineering workflow
 
-The specification, the code, the tests and the documents of this repository were written by AI coding agents (Claude Code sessions) under written rules. The owner chose the project and its scope, set the rules, decides what is merged and answers for the code. Every commit carries a `Co-Authored-By` line, which is never removed.
+The specification, the code, the tests and the documents of this repository were written by AI coding agents (Claude Code sessions) under written rules. The owner chose the project and its scope, set the rules, decides what is merged and answers for the code. Commit messages carry no co-author line (owner, 2026-12-02); this document is the record of how agents were used.
 
 The problem this workflow addresses: an agent can produce code, tests and a convincing report that are all wrong in the same way. So no session is asked to confirm its own work, and every claim has to rest on a command that anybody can run.
 

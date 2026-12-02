@@ -59,11 +59,7 @@ Builds use at most 4 jobs, Java at most `-Xmx3g`, one heavy run at a time. Stop 
 ## 5. Commits
 
 - Small, one topic, plain message in the present tense. `git add -- <paths>`, then `git commit`. Commit only your own paths.
-- Every message ends with this line:
-
-  ```text
-  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-  ```
+- No co-author line in commit messages (owner, 2026-12-02).
 
 - Never strip, edit or fake a trailer. Never rewrite history. Never force-push. Push only when the brief says so.
 - `main` stays green.
