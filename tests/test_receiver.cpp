@@ -1,4 +1,4 @@
-// T2.41 to T2.53: the receiver over real sockets (SPEC 12 and 13), Linux only.
+// T2.41 to T2.54: the receiver over real sockets (SPEC 12 and 13), Linux only.
 //
 // Each test has two multicast groups and a data port of its own on the loopback interface, so that
 // tests can run in parallel, and listens for replies on a port of its own. Datagrams leave with TTL 0
@@ -643,6 +643,34 @@ TEST(Receiver, T2_53_NoGapWhileTheRepairIsInTheSocket) {
   EXPECT_TRUE(report.missing.empty());
   EXPECT_EQ(report.arbiter.heartbeats, 100U);
   EXPECT_EQ(rec.seqs(), range(1, 5));
+}
+
+// SPEC 12.7: a reply that cannot be sent is counted and the book goes on. Nobody listens on the reply
+// port, so the kernel answers each reply with "port unreachable" and the next send on the connected
+// socket fails (ECONNREFUSED); the session still runs to its end.
+TEST(Receiver, T2_54_RepliesNobodyReceivesDoNotStopTheBook) {
+  Recorder rec;
+  Rig rig(13);
+  {
+    const Fd closed(::socket(AF_INET, SOCK_DGRAM, 0));
+    sockaddr_in local = address("127.0.0.1", 0);
+    socklen_t length = sizeof local;
+    ASSERT_EQ(::bind(closed.get(), reinterpret_cast<const sockaddr*>(&local), sizeof local), 0);
+    ASSERT_EQ(::getsockname(closed.get(), reinterpret_cast<sockaddr*>(&local), &length), 0);
+    rig.config().reply_port = ntohs(local.sin_port);
+  }  // closed: the port has no socket any more
+  rig.start(rec);
+  for (std::uint64_t s = 1; s <= 10; ++s) {
+    rig.send(kA, data_packet(s, 1));
+    std::this_thread::sleep_for(2ms);
+  }
+  rig.send(kA, end_of_session(11));
+  const irr::ReceiverReport report = rig.finish();
+  EXPECT_TRUE(report.ended);
+  EXPECT_EQ(report.messages, 10U);
+  EXPECT_EQ(report.replies_sent + report.reply_errors, 11U) << "10 runs and the end";
+  EXPECT_GE(report.reply_errors, 1U);
+  EXPECT_EQ(rec.seqs(), range(1, 10));
 }
 
 }  // namespace
