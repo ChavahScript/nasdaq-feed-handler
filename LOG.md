@@ -164,7 +164,7 @@ Open, found and not changed (no test could show them failing in a run of this pr
 - `scripts/fuzz.sh` and `tools/mutants.py` write `git rev-parse HEAD` after the run, not the commit that was built. While commits land during a run the file names a later commit: both mutant files of this review do. The fuzz runs of this review were made in a separate worktree held at one commit for that reason.
 - `tools/mutants.py`: a worker whose copy fails its baseline stops without a message (`SystemExit` in a thread), and the run then prints "only 229 of 229 were run".
 - `irr_recv --start-seq 0` with an end of session at 0 makes the end reply's last sequence 2^64 - 1 (next - 1 wraps). SPEC 1 starts sequence numbers at 1, SPEC 15 lets the option take 0.
-- `irr_schedule_due` multiplies acc / num by den before it can know that the product fits; with den above about 2^17 and a whole day the due time wraps. SPEC 14.2 gives den no upper limit; the runs use 1/1.
+- `irr_schedule_due` multiplies acc / num by den before it can know that the product fits; with num 1, den above 213,503 and a whole day of uncapped gaps (86,400 s) the due time wraps. SPEC 14.2 gives den no upper limit; the runs use 1/1.
 - Under a flood that never lets a socket empty, gaps are declared only by pending overflow (SPEC 12.2, as changed here); with a hostile sender and no pending data a gap stays open until the flood stops.
 
 ### 2026-12-01  review of claims, reproducibility and presentation (after M3)
