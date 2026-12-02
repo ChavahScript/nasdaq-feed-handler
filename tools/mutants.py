@@ -41,6 +41,9 @@ FILES = {
     "apps/irr_book.cpp": ["test_programs_book"],
     "apps/irr_count.cpp": ["test_programs_count"],
 }
+# The receiver is built on Linux only (SPEC 2), and so are its tests.
+if platform.system() == "Linux":
+    FILES["core/src/receiver.cpp"] = ["test_receiver", "test_counting"]
 # Text to look for and what to put in its place; None adds one to the number found.
 EDITS = [
     (r"(?<=\s)<(?=\s)", "<="), (r"(?<=\s)<=(?=\s)", "<"), (r"(?<=\s)>(?=\s)", ">="), (r"(?<=\s)>=(?=\s)", ">"),
@@ -162,6 +165,12 @@ def accepted():
     return table
 
 
+def stale_entries(known, survivors, ran):
+    """Accepted survivors of the files this run mutated that no longer survive. A file that was not mutated,
+    because of --only or because it is built on another system, has no stale entries."""
+    return sorted(key for key in known if key not in survivors and key[0] in ran)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="One-edit mutants against the unit tests.")
     parser.add_argument("--workers", type=int, default=2)
@@ -216,7 +225,7 @@ def main(argv=None):
 
     survivors = {(path, text) for path, _, text, outcome in results if outcome == "survived"}
     unlisted = sorted(survivors - set(known))
-    stale = sorted(key for key in known if key not in survivors and (not args.only or key[0] in args.only))
+    stale = stale_entries(known, survivors, args.only or list(FILES))
     counts = collections.Counter(outcome for *_, outcome in results)
     by_file = {path: dict(collections.Counter(o for p, _, _, o in results if p == path)) for path in dict.fromkeys(r[0] for r in results)}
     print(dict(counts))

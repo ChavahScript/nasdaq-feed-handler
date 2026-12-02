@@ -27,6 +27,7 @@ first_diff = load("first_diff")
 tape_volume = load("tape_volume")
 loc = load("loc")
 fetch_data = load("fetch_data")
+mutants = load("mutants")
 
 with open(os.path.join(ROOT, "tests", "data", "g1.hex"), encoding="ascii") as _handle:
     G1 = [bytes.fromhex(line) for line in _handle if line.strip()]
@@ -230,6 +231,16 @@ char c = '"'; int d = 1'000;
         out = io.StringIO()
         self.assertEqual(loc.main([], stdout=out), 0)
         self.assertIn("ITCH parser", out.getvalue())
+
+
+class Mutants(unittest.TestCase):
+    def test_accepted_entries_of_files_not_mutated_are_not_stale(self):
+        # The receiver is mutated on Linux only; its accepted survivors must not fail a run on a Mac.
+        known = {("core/src/receiver.cpp", "a => b"): "why", ("core/src/mold.cpp", "c => d"): "why"}
+        self.assertEqual(mutants.stale_entries(known, set(), ["core/src/mold.cpp"]), [("core/src/mold.cpp", "c => d")])
+        self.assertEqual(mutants.stale_entries(known, {("core/src/mold.cpp", "c => d")}, ["core/src/mold.cpp"]), [])
+        self.assertEqual(mutants.stale_entries(known, set(), ["core/src/receiver.cpp", "core/src/mold.cpp"]),
+                         [("core/src/mold.cpp", "c => d"), ("core/src/receiver.cpp", "a => b")])
 
 
 class FakeResponse(io.BytesIO):
