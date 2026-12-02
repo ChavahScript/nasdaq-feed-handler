@@ -128,6 +128,11 @@ FAULT  2026-12-01  found by reading tests/mutants_accepted.tsv  smallest input: 
        once libc++ checked its bounds (`-D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST`); without the mutant it passed
        fixed: every sanitizer preset also defines `_GLIBCXX_ASSERTIONS` and that hardening mode (cmake/IrrSanitizers.cmake);
        mac-asan 174 of 174 and linux-asan 188 of 188 pass with them; both entries left the accepted list
+FAULT  2026-12-01  found by tools/mutants.py with 2 workers on the receiver (one worker stopped: test_receiver failed without a mutant)
+       cause: in this review's own tests. Every test used a fixed group and port, so two test programs running at once on one machine
+       heard each other: two copies of the committed tests run side by side failed 3 times of 3 (T2.41, T2.42, T2.46, T2.47, T2.48)
+       fixed: groups derived from the process id and a port chosen by the kernel; three programs side by side pass 3 times of 3.
+       The kills of that mutant run are not used; it was run again
 ```
 
 Overload, measured (the run kept as failed in the entry above, repeated; `build/` holds the JSON lines):

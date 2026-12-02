@@ -153,12 +153,12 @@ The table was checked against two throwaway models outside this folder, written 
 | T2.45 | message 2 is a reject of the test consumer | flag bit 2 from that reply on, also on the end reply |
 | T2.46 | datagrams of 1,472, 1,473 and 3,000 bytes on A; 19-byte, truncated and trailing ones on B | the first is delivered, the next two counted `oversize`; one count of each decode failure on B; bytes are the datagram sizes |
 | T2.47 | queue 1, book thread held at message 1, 20,000 datagrams of 1,022 bytes on A, then the end | kernel drops > 0; datagrams + kernel drops = datagrams sent; messages + missing = 20,000; missing = kernel drops; `late` 0; the session ends |
-| T2.48 | reader waiting on a full queue while end 4 arrives on A and 10 datagrams on B | the 10 are counted on line B and as `after_end` (SPEC 12.4) |
+| T2.48 | reader waiting on a full queue while end 4 and 100 more datagrams arrive on A and 10 datagrams on B | 104 counted on line A, 10 on line B, 110 as `after_end` (SPEC 12.4) |
 | T2.49 | `two_threads` false | the same replies; queue never used; only the reader thread starts |
 | T2.50 | stop requested after one run | returns within 1 s, not ended, no end reply |
 | T2.51 | unicast group; wildcard interface; an interface address no interface has; a bad reply address | `error` names the check or the call (`IP_ADD_MEMBERSHIP`); no thread starts; the sockets opened before the failure are closed |
 | T2.52 | `spin_us` 3,000 | the inside time of the reply is at least 3 ms |
-| T2.53 | queue 1, gap timeout 100 ms, book thread held 300 ms; B sends 1, 2, 5, 3, 100 heartbeats, 4 | replies for 1 to 5 without the gap flag; no gap, `late` 0 (SPEC 12.2: a tick waits for empty sockets). Failed before that rule: gap 4-4 declared and packet 4 counted `late` |
+| T2.53 | queue 1, gap timeout 100 ms, book thread held 300 ms; B sends 1, 2, 5, 3, 100 heartbeats, 4; then the same on A | replies for 1 to 5 without the gap flag; no gap, `late` 0 (SPEC 12.2: a tick waits for empty sockets). Failed before that rule: gap 4-4 declared and packet 4 counted `late` |
 | T2.54 | the reply port has no socket; 10 data packets, then the end | the session ends with all 10 messages; replies sent + send errors = 11; at least one send error (SPEC 12.7: count and go on) |
 
 ## 5. Golden script G1

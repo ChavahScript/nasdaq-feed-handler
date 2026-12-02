@@ -1,7 +1,7 @@
 // T2.41 to T2.54: the receiver over real sockets (SPEC 12 and 13), Linux only.
 //
 // Each test has two multicast groups and a data port of its own on the loopback interface, so that
-// tests can run in parallel, and listens for replies on a port of its own. Datagrams leave with TTL 0
+// tests and test programs can run in parallel, and listens for replies on a port of its own. Datagrams leave with TTL 0
 // and IP_MULTICAST_LOOP: the kernel delivers them on this machine and sends nothing on a wire.
 // The consumer is the test's own: it records what it is given, and its hash and live count follow
 // rules of this file, so every reply field can be predicted without the receiver.
@@ -170,14 +170,30 @@ sockaddr_in address(const std::string& ip, std::uint16_t port) {
   return a;
 }
 
+// A UDP port that no socket on 127.0.0.1 holds at the moment.
+std::uint16_t free_port() {
+  const Fd probe(::socket(AF_INET, SOCK_DGRAM, 0));
+  sockaddr_in local = address("127.0.0.1", 0);
+  socklen_t length = sizeof local;
+  if (::bind(probe.get(), reinterpret_cast<const sockaddr*>(&local), sizeof local) != 0 ||
+      ::getsockname(probe.get(), reinterpret_cast<sockaddr*>(&local), &length) != 0) {
+    fail_now("no free port");
+  }
+  return ntohs(local.sin_port);
+}
+
 // One receiver on its own groups and port, with a sender socket and a reply socket for the test.
 class Rig {
  public:
   explicit Rig(unsigned index) : sender_(::socket(AF_INET, SOCK_DGRAM, 0)), replies_(::socket(AF_INET, SOCK_DGRAM, 0)) {
     config_.if_addr = "127.0.0.1";
-    config_.group_a = "239.192.78." + std::to_string(2 * index + 1);
-    config_.group_b = "239.192.78." + std::to_string(2 * index + 2);
-    config_.port = static_cast<std::uint16_t>(30800 + index);
+    // Groups of this process and this test, and a port the kernel chose: two runs of these tests at
+    // the same time on one machine (two builds, two copies of the mutant runner) never hear each other.
+    const unsigned tag = static_cast<unsigned>(::getpid()) % 1024U;
+    const std::string prefix = "239." + std::to_string(192 + tag / 256) + "." + std::to_string(tag % 256) + ".";
+    config_.group_a = prefix + std::to_string(2 * index + 1);
+    config_.group_b = prefix + std::to_string(2 * index + 2);
+    config_.port = free_port();
     config_.arbiter.gap_timeout_ns = 50'000'000;
     if (sender_.get() < 0 || replies_.get() < 0) fail_now("socket");
     const in_addr loopback = address("127.0.0.1", 0).sin_addr;
@@ -506,8 +522,9 @@ TEST(Receiver, T2_47_KernelDropsAreCountedAndReportedMissing) {
 }
 
 // SPEC 12.4: after the end the reader receives what is still in both sockets, for the counters only.
-// The reader is kept waiting on a full queue while line B fills, so the datagrams of line B are read
-// after the end of the session has been reached.
+// The reader is kept waiting on a full queue while both lines fill: line A with the end and 100
+// datagrams behind it (more than the turn that reads the end can take), line B with 10. All of them
+// are counted, on their line and as `after_end`.
 TEST(Receiver, T2_48_DatagramsAfterTheEndAreCounted) {
   Recorder rec;
   rec.hold_at(1);
@@ -519,13 +536,15 @@ TEST(Receiver, T2_48_DatagramsAfterTheEndAreCounted) {
   rig.send(kA, data_packet(3, 1));
   ASSERT_TRUE(rec.wait_held(5s));
   rig.send(kA, end_of_session(4));
+  for (int i = 0; i < 100; ++i) rig.send(kA, data_packet(1, 3));
   for (int i = 0; i < 10; ++i) rig.send(kB, data_packet(1, 3));
   std::this_thread::sleep_for(50ms);
   rec.release();
   const irr::ReceiverReport report = rig.finish();
   EXPECT_TRUE(report.ended);
+  EXPECT_EQ(report.lines[kA].datagrams, 104U);
   EXPECT_EQ(report.lines[kB].datagrams, 10U);
-  EXPECT_EQ(report.arbiter.after_end, 10U);
+  EXPECT_EQ(report.arbiter.after_end, 110U);
   EXPECT_EQ(report.messages, 3U);
 }
 
@@ -617,32 +636,35 @@ TEST(Receiver, T2_52_SpinIsInsideTheReplyTime) {
 
 // SPEC 12.2: a gap is declared by time only once the reader has read what the sockets hold. Here the book
 // thread is held for longer than the gap timeout while the reader waits on a full queue with the gap 4..4
-// open; packet 4 is already in the socket of line B, behind 100 heartbeats (more than one turn reads). It
-// reached the receiver in time, so nothing may be declared missing.
+// open; packet 4 is already in the socket, behind 100 heartbeats (more than one turn reads). It reached
+// the receiver in time, so nothing may be declared missing. Once on each line.
 TEST(Receiver, T2_53_NoGapWhileTheRepairIsInTheSocket) {
-  Recorder rec;
-  rec.hold_at(1);
-  Rig rig(12);
-  rig.config().queue_capacity = 1;
-  rig.config().arbiter.gap_timeout_ns = 100'000'000;
-  rig.start(rec);
-  // Run 1 is held in the book, run 2 waits in the queue, 5 opens the gap 4..4, run 3 makes the reader wait.
-  for (const std::uint64_t s : {1U, 2U, 5U, 3U}) rig.send(kB, data_packet(s, 1));
-  for (int i = 0; i < 100; ++i) rig.send(kB, heartbeat(4));
-  rig.send(kB, data_packet(4, 1));
-  ASSERT_TRUE(rec.wait_held(5s));
-  std::this_thread::sleep_for(300ms);
-  rec.release();
-  for (std::uint64_t s = 1; s <= 5; ++s) expect_reply(rig.reply(), 0, 1, s, hash_of(range(1, s)), 1000 + s);
-  rig.send(kB, end_of_session(6));
-  expect_reply(rig.reply(), kFlagEnd, 0, 5, hash_of(range(1, 5)), 1005);
-  const irr::ReceiverReport report = rig.finish();
-  EXPECT_TRUE(report.ended);
-  EXPECT_EQ(report.arbiter.gaps, 0U);
-  EXPECT_EQ(report.arbiter.late, 0U);
-  EXPECT_TRUE(report.missing.empty());
-  EXPECT_EQ(report.arbiter.heartbeats, 100U);
-  EXPECT_EQ(rec.seqs(), range(1, 5));
+  for (const unsigned line : {kB, kA}) {
+    SCOPED_TRACE(line == kA ? "line A" : "line B");
+    Recorder rec;
+    rec.hold_at(1);
+    Rig rig(line == kB ? 12 : 14);
+    rig.config().queue_capacity = 1;
+    rig.config().arbiter.gap_timeout_ns = 100'000'000;
+    rig.start(rec);
+    // Run 1 is held in the book, run 2 waits in the queue, 5 opens the gap 4..4, run 3 makes the reader wait.
+    for (const std::uint64_t s : {1U, 2U, 5U, 3U}) rig.send(line, data_packet(s, 1));
+    for (int i = 0; i < 100; ++i) rig.send(line, heartbeat(4));
+    rig.send(line, data_packet(4, 1));
+    ASSERT_TRUE(rec.wait_held(5s));
+    std::this_thread::sleep_for(300ms);
+    rec.release();
+    for (std::uint64_t s = 1; s <= 5; ++s) expect_reply(rig.reply(), 0, 1, s, hash_of(range(1, s)), 1000 + s);
+    rig.send(line, end_of_session(6));
+    expect_reply(rig.reply(), kFlagEnd, 0, 5, hash_of(range(1, 5)), 1005);
+    const irr::ReceiverReport report = rig.finish();
+    EXPECT_TRUE(report.ended);
+    EXPECT_EQ(report.arbiter.gaps, 0U);
+    EXPECT_EQ(report.arbiter.late, 0U);
+    EXPECT_TRUE(report.missing.empty());
+    EXPECT_EQ(report.arbiter.heartbeats, 100U);
+    EXPECT_EQ(rec.seqs(), range(1, 5));
+  }
 }
 
 // SPEC 12.7: a reply that cannot be sent is counted and the book goes on. Nobody listens on the reply
