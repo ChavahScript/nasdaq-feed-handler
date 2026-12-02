@@ -125,7 +125,7 @@ The two failed runs that are kept: the mutation sweep before the new tests (849 
 
 ## 6. The path of one module
 
-The brief quotes the sections, the paths and the done-when list of [PLAN.md](PLAN.md). Two sessions write code and tests from the specification; they meet at integration and in CI. A failure is traced first to the sentence of the specification that decides it, and the code, the test or the sentence is fixed. Sanitizers, fuzzing, the planted bugs and the mutants run. A review session tries to break the module, and each accepted finding becomes a test that fails first. The owner decides on the merge, and a command fills the row in section 5.
+The brief quotes the sections, the paths and the done-when list of [PLAN.md](PLAN.md). Two sessions write code and tests from the specification; they meet at integration and in CI. A failure is traced first to the sentence of the specification that decides it, and the code, the test or the sentence is fixed. Sanitizers, fuzzing, the planted bugs and the mutants run. A review session tries to break the module, and each accepted finding becomes a test that fails first. The owner decides on the merge, and a command fills the row in section 5. Up to Dec 1, 2026 there were no pull requests and no merge commits: every commit went to `main` directly, and no merge was reviewed by a person.
 
 ## 7. Reproducing a number
 
