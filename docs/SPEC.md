@@ -696,7 +696,7 @@ A third implementation of sections 4 to 7, in `rust/` (Cargo workspace, no `unsa
 | `rust/irr-book/src/reader.rs`, `lib.rs`, `main.rs` | BinaryFILE records (section 3), arguments, loop, hash log, the lines of 7.7 |
 | `rust/irr-book/src/bin/hashcmp.rs` | compares two hash logs record by record |
 
-Written from sections 3 to 8 of this file and from DATA, without reading any C++ or Java file of this project. It does not keep the order of the orders inside a level, so it has no `queue()` and no referee counters (7.6); H, K and V do not depend on that order. Programs: `irr_book_rs` and `hashcmp`. Commands: `scripts/rust_check.sh` (format, lint, tests), `scripts/rust_book.sh` (the whole day against both other books), `scripts/rust_mutants.sh`.
+Written from sections 3 to 8 of this file, DATA and the vectors of TESTING, without reading any C++ or Java file of this project. It does not keep the order of the orders inside a level, so it has no `queue()` and no referee counters (7.6); H, K and V do not depend on that order. Programs: `irr_book_rs` and `hashcmp`. Commands: `scripts/rust_check.sh` (format, lint, tests), `scripts/rust_book.sh` (the whole day against both other books), `scripts/rust_mutants.sh`.
 
 ## 9. MoldUDP64 packets and decoder
 
