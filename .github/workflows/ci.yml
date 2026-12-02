@@ -90,6 +90,8 @@ jobs:
       - run: cmake --preset linux-tsan $CLANG
       - run: cmake --build --preset linux-tsan -j4
       - run: ctest --preset linux-tsan -L threads --no-tests=error
+      - name: the receiver's threads and sockets under TSan (T2.41 to T2.52)
+        run: ctest --preset linux-tsan -R '^test_receiver/' --no-tests=error
       - name: the planted race T2.28 is there and was reported
         run: ctest --preset linux-tsan -R T2.28_race_canary --no-tests=error -V
 
@@ -103,6 +105,7 @@ jobs:
       - run: cmake --preset linux-tsan $CLANG
       - run: cmake --build --preset linux-tsan -j4
       - run: ctest --preset linux-tsan -L threads --no-tests=error
+      - run: ctest --preset linux-tsan -R '^test_receiver/' --no-tests=error
 
   replay-c:
     runs-on: ubuntu-26.04

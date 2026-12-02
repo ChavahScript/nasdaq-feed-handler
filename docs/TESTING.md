@@ -8,7 +8,7 @@ Tests are written from this file and SPEC.md **only**, before the code is seen o
 
 | Directory | Tool | Covers |
 |---|---|---|
-| `tests/` | GoogleTest v1.18.0 (needs C++17 or later; fetched by CMake with a pinned SHA-256) | parser, decoder, arbiter, queue, book, and the C replay core through `extern "C"` |
+| `tests/` | GoogleTest v1.18.0 (needs C++17 or later; fetched by CMake with a pinned SHA-256) | parser, decoder, arbiter, queue, book, the C replay core through `extern "C"`, and the receiver over loopback multicast (Linux only) |
 | `java/test/` | JUnit 5, console launcher 1.14.5 | Java book |
 | `fuzz/` | libFuzzer, Clang only (Homebrew LLVM on the Mac, Ubuntu clang elsewhere; Apple clang cannot link it) | `fuzz_itch`, `fuzz_mold`, `fuzz_arbiter`, `fuzz_book` |
 | `tests/data/` | constructed vectors from this file | never a byte from the Nasdaq file |
@@ -145,6 +145,19 @@ The table was checked against two throwaway models outside this folder, written 
 | T2.38 | record vector; every shorter prefix of it; body length 1,381; count 0; count 65,535 with a non-empty body (the last three with the body missing too) | decoded fields; 0 (need more); malformed; malformed; malformed |
 | T2.39 | packet build from the record vector; heartbeat; end record; capacity one byte short | the 62-byte data vector; the heartbeat vector; the end vector; 0 |
 | T2.40 `e2e` | a synthetic stream of 50,000 messages with valid types and lengths (no order logic), two namespaces: lossless; disjoint; independent (seed 42, 1 percent) | F equals F of the file (`tools/count_types.py --stream-hash`) in the first two, with zero gaps; in the third the set of missing sequence numbers equals the prediction, and F is not compared; exit codes 0, 0, 5 from both programs; TSan build included. In a fourth run, short, trailing and oversize datagrams are mixed in and counted, with F unchanged. In a fifth, SIGINT in the middle: exit within 1 s with code 7, JSON counters printed |
+| T2.41 to T2.52 | `test_receiver`, Linux only: `run_receiver` with the test's own consumer, on two groups and a port of each test's own on the loopback interface, sent with TTL 0 (nothing leaves the machine); the consumer's hash and live count follow rules of the test file, so every reply field is predicted without the receiver. Written on Dec 1, 2026, after `receiver.cpp` had been read, so not separated from the code ([AGENT-WORKFLOW](AGENT-WORKFLOW.md) 3) | below |
+| T2.41 | data 1-2, data 3-5, end 6 on line A | replies (flags, count, last): (0, 2, 2), (0, 3, 5), (2, 0, 5), each with the consumer's hash and live count after its last message; report: ended, next 6, 5 messages, 2 runs, 3 replies, the bytes of the line, both threads started |
+| T2.42 | A 1-2, B 1-2, B 2-3, end 4 | replies for 1-2 and for 3 only, then the end; `dup` 1, `partial` 1 (SPEC 13: nothing new, no reply) |
+| T2.43 | A 1, A 3-4, B 2, end 5 | runs 1, 2, 3-4; no gap |
+| T2.44 | A 1, A 4, A 5, end 6 on B, gap timeout 30 ms | replies (0, 1, 1), (1, 1, 4), (1, 1, 5), (3, 0, 5); missing [2, 3] |
+| T2.45 | message 2 is a reject of the test consumer | flag bit 2 from that reply on, also on the end reply |
+| T2.46 | datagrams of 1,472, 1,473 and 3,000 bytes on A; 19-byte, truncated and trailing ones on B | the first is delivered, the next two counted `oversize`; one count of each decode failure on B; bytes are the datagram sizes |
+| T2.47 | queue 1, book thread held at message 1, 20,000 datagrams of 1,022 bytes on A, then the end | kernel drops > 0; datagrams + kernel drops = datagrams sent; messages + missing = 20,000; missing = kernel drops; `late` 0; the session ends |
+| T2.48 | reader waiting on a full queue while end 4 arrives on A and 10 datagrams on B | the 10 are counted on line B and as `after_end` (SPEC 12.4) |
+| T2.49 | `two_threads` false | the same replies; queue never used; only the reader thread starts |
+| T2.50 | stop requested after one run | returns within 1 s, not ended, no end reply |
+| T2.51 | unicast group; wildcard interface; an interface address no interface has; a bad reply address | `error` names the check or the call (`IP_ADD_MEMBERSHIP`); no thread starts |
+| T2.52 | `spin_us` 3,000 | the inside time of the reply is at least 3 ms |
 
 ## 5. Golden script G1
 

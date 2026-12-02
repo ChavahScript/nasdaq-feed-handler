@@ -31,6 +31,8 @@ irr_test(test_replay LABEL unit SOURCES test_replay.cpp LIBS irr_replay)
 if(TARGET irr_core_book)
   irr_test(test_counting LABEL unit SOURCES test_counting.cpp LIBS irr_core_receiver irr_core_book)
 endif()
+# Linux only, like the receiver: real sockets, multicast on the loopback interface with TTL 0.
+irr_test(test_receiver LABEL unit SOURCES test_receiver.cpp LIBS irr_core_receiver Threads::Threads)
 
 if(TARGET irr_book)
   irr_test(test_programs_book LABEL unit SOURCES test_programs_book.cpp LIBS irr_core_book
