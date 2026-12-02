@@ -2,21 +2,21 @@
 
 A C++20 order book that consumes one recorded Nasdaq BX day over UDP multicast on Linux, through two lossy lines, and agrees after every message with a second book written separately in Java 21.
 
-**Status, Dec 1, 2026: built and run on one Mac and in a Linux container on it.** 29,156,757 messages, 0 mismatches, offline and over the network with loss. CI is defined in [.github/workflows/ci.yml](.github/workflows/ci.yml) and its first run is pending. Nothing is timed. The state of each part is in [docs/PLAN.md](docs/PLAN.md); the engineering log is [LOG.md](LOG.md).
+**Status, Dec 1, 2026: built and run on one Mac and in a Linux container on it.** 29,156,757 messages, 0 mismatches, offline and over the network with loss. CI ([.github/workflows/ci.yml](.github/workflows/ci.yml), 14 jobs on GitHub's x86-64 and arm64 Linux runners) passed on commit `96d7039` ([results/ci.txt](results/ci.txt)); it never sees the recorded day. Nothing is timed. The state of each part is in [docs/PLAN.md](docs/PLAN.md); the engineering log is [LOG.md](LOG.md).
 
 ## Why it exists
 
 An order book that runs on made-up orders inside one process and prints a speed does not show that the book is right. This project takes the questions in the other order:
 
-1. **Right first.** Two books, two languages, one specification. A 64-bit hash of every live order is compared after each of the 29,156,757 recorded messages.
+1. **Right first.** Two books, two languages, one specification. One 64-bit hash over all live orders is compared after each of the 29,156,757 recorded messages.
 2. **Then the network.** The same messages arrive over two lossy UDP lines. What one line loses the other repairs; what both lose is reported, and the report is compared with what the seed predicts.
 3. **Then evidence from outside.** The exchange's own matching and Cboe's published volume check what two programs from one specification could both get wrong.
 
 ## What it does not claim
 
 - No latency and no speed. Nothing is timed. The network part runs between two Linux network namespaces, in a container and in CI.
-- Not real redundancy. Lines A and B are copies made by our own sender, with simulated loss.
-- Not recorded packets. Nasdaq's sample file holds messages with exchange timestamps. Packets, lines and losses are ours.
+- Not real redundancy. Lines A and B are copies made by this project's sender, with simulated loss.
+- Not recorded packets. Nasdaq's sample file holds messages with exchange timestamps. Packets, lines and losses are made here.
 - Not a feed handler you could connect to an exchange: no re-request, no snapshot, no recovery after a declared gap.
 - Not a proof. Two programs written from one specification can share a misreading. The checks from outside are in [docs/TESTING.md](docs/TESTING.md#9-checks-from-outside).
 - No hardware. An Ethernet board as sender (SPEC 16, 17) and a faster book (SPEC 18) are designed, not built.
@@ -49,7 +49,7 @@ Full rules, byte tables and worked examples: [docs/SPEC.md](docs/SPEC.md).
 
 ## Quick start
 
-Needs: CMake 3.28 or newer, Ninja, a C++20 compiler (GCC 13+ or Clang 17+), JDK 21, Python 3.12 or newer. The first configure fetches GoogleTest (1.1 MB) and the first Java test run the JUnit launcher (3.2 MB), both with a pinned SHA-256. Sockets are tested on Linux; on a Mac `scripts/linux.sh` runs a command in a pinned Linux image and needs Docker. Fuzzing needs LLVM's own clang (Homebrew `llvm` on the Mac); Apple's has no libFuzzer.
+Needs: CMake 3.28 or newer, Ninja, a C++20 compiler, JDK 21, Python 3. Tried with GCC 15.2, Clang 21.1 and 22.1, Apple clang 21, CMake 4.2 and 4.5, OpenJDK 21.0.8 and 21.0.13, Python 3.13 and 3.14; older versions were not tried. The first configure fetches GoogleTest (1.1 MB) and the first Java test run the JUnit launcher (3.2 MB), both with a pinned SHA-256. Sockets are tested on Linux; on a Mac `scripts/linux.sh` runs a command in a pinned Linux image and needs Docker. Fuzzing needs LLVM's own clang (Homebrew `llvm` on the Mac); Apple's has no libFuzzer.
 
 Unit and thread tests, macOS (on Linux use the `linux-` presets and skip brew):
 
@@ -108,14 +108,15 @@ One historical Nasdaq BX day (Dec 30, 2019) from Nasdaq's public sample files; t
 | Executions that hit the best price; that hit the front of the queue; crossed-book events | 578,839 of 578,839; 578,839 of 578,839; 0 | `scripts/whole_day.sh`: the referee line of `irr_book` | [day-offline](results/day-offline.json) |
 | Executed shares, trades and dollars against Cboe's published figures, tapes A, B, C; difference | 74,520,612 shares; 715,897 trades; $3,181,533,795.9003; 0 in all twelve figures | `scripts/whole_day.sh`: `tools/tape_volume.py` | [day-offline](results/day-offline.json) |
 | Planted bugs caught at the listed place; planted bugs that the referee counters notice | 24 of 24; 5 of 5 | `scripts/planted.sh`; `scripts/referee_controls.sh` | [planted](results/planted.txt), [referee](results/referee.txt) |
-| One-edit mutants: killed, do not build, survive with a listed reason, survive without one | 716, 59, 35, 0 of 810 | `tools/mutants.py` | [mutants](results/mutants.json) |
-| Fuzzing under ASan and UBSan: hours, executions, faults found | 2.0, 1,923,320,184, 0 | `scripts/fuzz.sh` | [fuzz](results/fuzz.json) |
+| One-edit mutants: killed, do not build, survive with a listed reason, survive without one | 716, 59, 35 (31 distinct edits), 0 of 810 | `tools/mutants.py` | [mutants](results/mutants.json) |
+| Fuzzing under ASan and UBSan: target-hours (4 targets, 30 minutes each), executions, faults found | 2.0, 1,923,320,184, 0 | libFuzzer with the flags of `scripts/fuzz.sh`, which then read the logs (`--parse-only`) | [fuzz](results/fuzz.json) |
 | Synthetic flows through both books, valid and hostile; differences | 3,000 flows of 5,000 messages; 0 | `scripts/check_all.sh --differential` | [tests-mac](results/tests-mac.txt) |
 | Tests: 4 Mac presets, 5 Linux presets, Java; failed | 174, 174, 174, 175; 175, 175, 175, 175, 176; 89; 0 | `scripts/check_all.sh` | [tests-mac](results/tests-mac.txt), [tests-linux](results/tests-linux.txt) |
 | End-to-end cases over two network namespaces, 4 builds, seeds 42 and 43; failed | 56; 0 | `scripts/e2e_netns.sh --suite` | [e2e-suites](results/e2e-suites.txt) |
+| CI jobs on GitHub Actions; failed. Unit tests with GCC 15.2, Clang 22.1, Clang 22.1 with ASan and UBSan; Java; synthetic flows; planted bugs; end-to-end cases with GCC and TSan builds | 14; 0. 170, 170, 170; 89; 2,000; 24 of 24; 7 and 7 | `.github/workflows/ci.yml`, run 46784217553 on `96d7039` | [ci](results/ci.txt) |
 | Latency of any kind | [X] | needs the board and a Linux machine with a wired port |  |
 
-Machine: Apple M5, 10 cores, 16 GB, macOS 26.2 ([env-mac](results/env-mac.json)); the network runs in Ubuntu 26.04.1 LTS in a container on it, 6.12.76-linuxkit, GCC 15.2 ([env-linux](results/env-linux.json)). Commits: offline `22476d2`, network `e62bc9c`, fuzzing `a662649`, mutants `584c18e`; `core/`, `replay/` and `java/src/` are the same files in the first two.
+Machine: Apple M5, 10 cores, 16 GB, macOS 26.2 ([env-mac](results/env-mac.json)); the network runs in Ubuntu 26.04.1 LTS in a container on it, 6.12.76-linuxkit, GCC 15.2 ([env-linux](results/env-linux.json)); CI on GitHub's `ubuntu-26.04` and `ubuntu-26.04-arm` runners ([ci](results/ci.txt)). Commits: offline `22476d2`, network `e62bc9c`, fuzzing `a662649`, mutants `584c18e`; `core/`, `replay/` and `java/src/` are the same files in the first two.
 
 ## Repository map
 
