@@ -4,7 +4,7 @@ The specification, the code, the tests and the documents of this repository were
 
 The problem this workflow addresses: an agent can produce code, tests and a convincing report that are all wrong in the same way. So no session is asked to confirm its own work, and every claim has to rest on a command that anybody can run.
 
-**State on Dec 1, 2026.** The specification, the code up to stop line 3 and the tests exist, and every local check of [PLAN.md](PLAN.md) has been run, on one Mac and in a Linux container on it, except that `fuzz_itch` ran 30 minutes and not 4 hours. CI ran on GitHub Actions: green on `c0f24ad`, on `96d7039` and on `df741c2`, the last after the receiver fixes of the final review ([ci.txt](../results/ci.txt)). No person has read the code or the specification line by line. Each part below says what happened and what did not.
+**State on Dec 1, 2026.** The specification, the code up to stop line 3 and the tests exist, and every local check of [PLAN.md](PLAN.md) has been run, on one Mac and in a Linux container on it, except that `fuzz_itch` ran 2.5 hours and not 4. CI ran on GitHub Actions: green on `c0f24ad`, on `96d7039` and on `df741c2`, the last after the receiver fixes of the final review ([ci.txt](../results/ci.txt)). No person has read the code or the specification line by line. Each part below says what happened and what did not.
 
 ## 1. Roles
 
@@ -122,6 +122,7 @@ Filled only when the command has run on a named commit. All of it ran on the mac
 | Clean under ASan, UBSan, TSan | the `-asan` and `-tsan` presets of the same run; end-to-end suites with both builds | same | clean |
 | The TSan job can fail | T2.28 in the `-tsan` presets | same, and `96d7039` in CI | the planted race is reported on arm64 macOS and Linux, and in CI on x86-64 and arm64 |
 | Fuzzing: executions, findings | libFuzzer with the flags of `scripts/fuzz.sh`, run before the script existed; `scripts/fuzz.sh --parse-only` read the logs | `a662649` | itch 709,197,755 in 1,801 s, book 24,787,446 in 1,801 s, mold 1,168,238,989 in 1,801 s, arbiter 21,095,994 in 1,801 s; 0 findings. The edges covered by `fuzz_itch` (172) and `fuzz_mold` (42) stopped growing within seconds |
+| The same for two targets, at the code review | `scripts/fuzz.sh --seconds 7200 --targets itch,book`, two at a time, from the seeds and the corpora of the run above, in a worktree held at one commit | `96d7039` | itch 2,866,553,851 in 7,201 s, 172 edges; book 184,098,766 in 7,201 s, 574 edges; 0 findings ([fuzz.json](../results/fuzz.json)) |
 | Reported losses equal the prediction | `scripts/whole_day_net.sh --long` | `e62bc9c` | 2,636, 2,673 and 72,677 messages, equal as sets |
 | Planted bugs caught at the predicted place | `scripts/planted.sh` | `22476d2` | 24 of 24 (15 in the book, 1 arbiter, 1 queue, 7 for the invariant checker) |
 | The referee counters can fail | `scripts/referee_controls.sh` | `e62bc9c` | 5 of 5 planted bugs move the listed counter; one control shows what the day cannot test |
@@ -153,7 +154,7 @@ Every number above has a file in [../results/](../results/) and a command that w
 | `planted.txt` | `scripts/planted.sh --table results/planted.txt` (also passes in the Linux image) | |
 | `mutants.json` | `tools/mutants.py --out results/mutants.json` | about half an hour |
 | `mutants-receiver.json` | `scripts/linux.sh bash -c 'git config --global --add safe.directory /src && python3 tools/mutants.py --only core/src/receiver.cpp --out results/mutants-receiver.json'` | Docker, about 15 minutes |
-| `fuzz.json` | `scripts/fuzz.sh` | an hour |
+| `fuzz.json` | `scripts/fuzz.sh --seconds 7200 --targets itch,book` | two hours |
 | `day-offline.json` | `scripts/whole_day.sh` | the data file |
 | `referee.txt` | `scripts/referee_controls.sh --table results/referee.txt` | the data file |
 | `day-net.json` | `scripts/whole_day_net.sh --long` | the data file, Docker |

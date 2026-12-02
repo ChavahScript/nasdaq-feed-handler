@@ -11,7 +11,7 @@ A box is ticked only when a command has shown it on the commit named in [../LOG.
 | M0 | toolchain checked, data fetched, empty repository with CI | | done, except the box for CI on an empty repository: CI first ran on the full code |
 | M1 | C++20 parser, byte vectors, fuzzing in CI | 1 | built, shown locally and in CI; no tag (rule 1) |
 | M2 | MoldUDP64, arbiter, queue, receiver threads on Linux, C replay core part 1 | 2 | built, shown locally and in CI; no tag (rule 1) |
-| M3 | C++ book and Java 21 book compared after every message of one BX day, offline and over UDP with seeded loss | 3 | built, shown locally and in CI; no tag (rule 1); 3.5 more hours of `fuzz_itch` are open |
+| M3 | C++ book and Java 21 book compared after every message of one BX day, offline and over UDP with seeded loss | 3 | built, shown locally and in CI; no tag (rule 1); 1.5 more hours of `fuzz_itch` are open |
 | M4 | an Ethernet board as sender | 4 | designed, not built |
 | M5 | fast book | | designed, not built |
 
@@ -69,7 +69,7 @@ Tasks: C++ book with H, K, V and the referee counters (SPEC 6, 7); Java book, wr
 - [x] Whole day with independent loss: the missing sequence numbers equal the prediction; the sticky flag is set; no claim of agreement after the first gap.
 - [x] Volume by tape compared with Cboe's published figures, difference explained.
 - [ ] `fuzz_itch` 4 hours in total, `fuzz_mold`, `fuzz_arbiter` and `fuzz_book` as TESTING section 7 says, all logged.
-  30 minutes each ([fuzz.json](../results/fuzz.json)). `fuzz_itch` found no new coverage after the first seconds, so the rest was cut first, as section 7 allows.
+  30 minutes each at `a662649` (LOG.md); then `fuzz_itch` and `fuzz_book` 2 hours more each at `96d7039` ([fuzz.json](../results/fuzz.json)), 0 findings, so `fuzz_itch` has 2.5 of its 4 hours. Its coverage (172 edges) did not grow in either run, so the rest was cut first, as section 7 allows.
 - [x] The results table in the README is filled by commands.
 
 True at stop line 3: the first sentence of the README. Not true: embedded, firmware, latency, performance.
@@ -120,7 +120,7 @@ Never cut: byte vectors from the specification, the arbiter under seeded loss, t
 | What a replacement does to queue priority on BX | the rulebook refused a script; needs a person with a browser | SPEC 7.4 |
 | A line-by-line reading of the specification and the code by a person | to do | |
 | ASan and UBSan with GCC for the C++ unit tests | no preset builds them that way; ASan and UBSan with Clang run on the Mac, in the Linux image and in CI | TESTING 2 |
-| `fuzz_itch` for 4 hours in total | 30 minutes were run; its coverage stopped growing within seconds | TESTING 7 |
+| `fuzz_itch` for 4 hours in total | 2.5 hours were run (30 minutes, then 2 hours); its coverage stopped growing within seconds | TESTING 7 |
 | The third-party book (O4) | after the release | TESTING 9 |
 | An open-loop or overloaded whole-day run | the runs are closed loop (window 64), so the queue never held more than 64 of its 1,024 batches and the kernel dropped nothing. The full queue was exercised with `--queue 1` on 50,000 synthetic messages. With `--queue 1 --pace window:1000` the kernel dropped 45,977 datagrams and the missing set was larger than the prediction, as it must be; this is kept in LOG.md. Repeated 4 times with the receiver of `1ead37f` (and 3 times with that of `96d7039`): every datagram of both lines was received or counted as a kernel drop, `late` was 0, and 20,307 to 20,603 of the 50,000 messages were reported missing where 5 were predicted. Overload is described in SPEC 11 and the README; nothing repairs it | TESTING 10 |
 | The rules for rejects, `Q`, `B`, non-printable `C` and header-only types that the day does not hold | constructed inputs only: the recorded day has none | TESTING 5, 6 |
