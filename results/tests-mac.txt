@@ -1,4 +1,4 @@
-commit 22476d23940b8e4d43a1e31061f2ee0812e3d44b, Darwin arm64, 2026-12-01
+commit 92ff1fa14eafd65f2bf179db026413f0e8683fb2, Darwin arm64, 2026-12-01
 mac-debug: 100% tests passed out of 174
 mac-release: 100% tests passed out of 174
 mac-asan: 100% tests passed out of 174

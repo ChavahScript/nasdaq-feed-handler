@@ -49,6 +49,7 @@ Tasks: MoldUDP64 decoder (SPEC 9); arbiter (10); bounded queue (11); receiver (1
 
 - [x] T2.01 to T2.40 pass; `ctest -L threads` is clean under TSan on x86-64 and on arm64. T4.03 (host digest) passes.
   arm64: on macOS, in the Linux image and in CI (`tsan-arm`). x86-64: in CI (`tsan`, with the planted race T2.28 reported). T2.40: CI job `e2e`. All in run 46784217553.
+  T2.41 to T2.54 (the receiver on loopback multicast, added by the code review on Dec 1): pass in the five Linux presets of the image ([tests-linux](../results/tests-linux.txt)); in CI, T2.41 to T2.54 as they were at `df741c2` passed in `gcc`, `clang`, `asan-ubsan`, `tsan` and `tsan-arm` (run 46789047091, [ci.txt](../results/ci.txt)).
 - [x] Lossless run of 1,000,000 messages over multicast between two network namespaces: F equals F of the file prefix.
 - [x] Disjoint loss (seed 42, 1 percent on each line, copies 0.5 percent, delays 0.5 percent up to 4): zero gaps, same F.
 - [x] Independent loss (same seed and rates): the messages reported missing are exactly those of the packets `predict_faults.py` lists as dropped on both lines (compared as a set of sequence numbers).
