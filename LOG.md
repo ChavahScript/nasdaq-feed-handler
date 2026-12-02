@@ -117,7 +117,7 @@ Found and fixed:
 FAULT  2026-12-01  found by test_receiver T2.53 (written for it; failed 3 runs of 3 before the change)  smallest input: queue 1, book thread
        held 300 ms > gap timeout 100 ms; line B sends 1, 2, 5, 3, 100 heartbeats, 4
        cause: SPEC 12.2 ticked the arbiter after every turn. The gap timeout runs on the reader's clock; a reader that waits on a full
-       queue, or stops a turn at its cap of 64, can time out a gap whose packet is already in the other line's socket. Gap 4-4 was
+       queue, or stops a turn at its cap of 64, can time out a gap whose packet is already waiting, unread, in a socket. Gap 4-4 was
        declared, packet 4 counted `late`, and the book turned stale for a packet that had arrived
        fixed in the commit that adds T2.53: tick only when a poll with timeout 0 finds both sockets empty (SPEC 12.2 changed, reason there)
        test added: T2.53
