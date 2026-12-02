@@ -17,6 +17,7 @@
 #include <condition_variable>
 #include <cstddef>
 #include <cstdint>
+#include <filesystem>
 #include <future>
 #include <mutex>
 #include <optional>
@@ -136,6 +137,16 @@ std::vector<std::uint64_t> range(std::uint64_t first, std::uint64_t last) {
 }
 
 // ---- sockets ----
+
+// Open file descriptors of this process: the receiver must close every socket it opened.
+std::size_t open_fds() {
+  std::size_t n = 0;
+  for (const auto& entry : std::filesystem::directory_iterator("/proc/self/fd")) {
+    static_cast<void>(entry);
+    ++n;
+  }
+  return n;
+}
 
 class Fd {
  public:
@@ -287,6 +298,7 @@ void expect_reply(const std::optional<Reply>& r, std::uint8_t flags, std::uint16
 TEST(Receiver, T2_41_OneReplyPerRunAndOneAtTheEnd) {
   Recorder rec;
   Rig rig(1);
+  const std::size_t fds_before = open_fds();
   rig.start(rec);
   rig.send(kA, data_packet(1, 2));
   expect_reply(rig.reply(), 0, 2, 2, hash_of(range(1, 2)), 1002);
@@ -317,6 +329,7 @@ TEST(Receiver, T2_41_OneReplyPerRunAndOneAtTheEnd) {
   for (std::size_t i = 0; i < rec.bytes().size(); ++i) EXPECT_EQ(rec.bytes()[i], message(i + 1)) << i + 1;
   // No thread before its sockets are ready, and both threads named (SPEC 12.4, 12).
   EXPECT_EQ(rig.roles().size(), 2U);
+  EXPECT_EQ(open_fds(), fds_before) << "every socket of the receiver is closed";
 }
 
 // SPEC 13: a packet that delivers nothing new gets no reply; a packet that delivers part of itself is
@@ -578,7 +591,9 @@ TEST(Receiver, T2_51_SetupErrors) {
     config.on_thread_start = [&started](std::string_view) { started = true; };
     Recorder rec;
     std::stop_source stop;
+    const std::size_t fds_before = open_fds();
     const irr::ReceiverReport report = irr::run_receiver(config, rec, stop.get_token());
+    EXPECT_EQ(open_fds(), fds_before) << "sockets opened before the failure are closed";
     EXPECT_NE(report.error.find(c.expect), std::string::npos) << report.error;
     EXPECT_FALSE(started);
     EXPECT_FALSE(report.ended);
