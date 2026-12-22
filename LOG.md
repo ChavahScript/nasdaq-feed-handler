@@ -224,3 +224,11 @@ Numbers (value, command): 92 commits mapped (docs/commit-map.csv).
 Found and fixed: nothing.
 Not checked: nothing else changed.
 Open questions: none.
+
+### 2026-12-22  data terms read (after M3)
+Changed: docs/DATA.md, the two `CHECK:` cells (section 1 "Terms", section 3 "Terms") now say what the terms say and where they are; docs/TESTING.md section 9 names Cboe Exchange, Inc. as the source, as Cboe's statistics page asks.
+Ran (command -> last line of output): none; a documentation change. Read on 2026-12-22: nasdaqtrader.com "Copyright, Trademarks and Disclaimers"; the emi.nasdaq.com root and `/ITCH/` listings and `robots.txt` (404); cboe.com/terms (last updated 2022-11-16); the Cboe historical market volume page; `www.cboe.com/robots.txt`.
+Numbers (value, command): 0 `CHECK:` left in docs/ (`grep -rn 'CHECK:' docs`).
+Found and fixed: nothing in the code. The practice DATA.md records (one local copy of each file, never committed; aggregate figures quoted with the source) is within both sets of terms.
+Not checked: nasdaq.com's general Legal page (no answer to automated requests) and cdn.cboe.com's robots.txt (403); Nasdaq's terms are those of nasdaqtrader.com, because emi.nasdaq.com prints none. `data/day.rpl`, the re-formatted copy of the day that `scripts/whole_day_net.sh` writes, is a per-run working file under the one-copy clause and is git-ignored with the rest of `data/`.
+Open questions: none.
