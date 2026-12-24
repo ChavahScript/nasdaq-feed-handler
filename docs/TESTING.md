@@ -401,7 +401,7 @@ O3 in detail (`tools/tape_volume.py`, reads fields only, keeps no book):
 - Tape A is market category `N`; tape B is `A`, `P`, `Z`, `V`; tape C is `Q`, `G`, `S`.
 - Trades = number of those messages.
 - Dollars (added Dec 1, 2026, after shares and trades had been found equal) = shares times price: for `E` the price of the resting order, which is the one of its `A` or `F` or of the last `U`; for `C` the execution price; for `P` and `Q` their own. This is the only check from outside that sees prices.
-- Published figures for NASDAQ BX (B) on 2019-12-30, from [Cboe's 2019 file](https://cdn.cboe.com/resources/us/equities/market-statistics/historical-market-volume/market_history_2019.csv):
+- Published figures for NASDAQ BX (B) on 2019-12-30, from the [2019 file](https://cdn.cboe.com/resources/us/equities/market-statistics/historical-market-volume/market_history_2019.csv) of Cboe Exchange, Inc.:
 
 | | Tape A | Tape B | Tape C | Total |
 |---|---|---|---|---|
